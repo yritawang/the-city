@@ -30,7 +30,7 @@
     <div class="garden-screen" id="garden-intro">
       <header class="district-header">
         <div class="district-header-left">
-          <button class="back-btn mono" id="back-btn">← Back to the city</button>
+          <button class="back-btn mono" id="back-btn">← Back to city</button>
         </div>
         <div class="district-header-center">
           <span class="district-header-title">The Garden: Growth</span>
@@ -49,7 +49,7 @@
     <div class="garden-screen hidden" id="garden-questions">
       <header class="district-header">
         <div class="district-header-left">
-          <button class="back-btn mono" id="questions-back-btn">← Back to the city</button>
+          <button class="back-btn mono" id="questions-back-btn">← Back to city</button>
         </div>
         <div class="district-header-center">
           <span class="district-header-title">The Garden: Growth</span>
@@ -78,11 +78,10 @@
       </div>
     </div>
 
-    <!-- completion -->
     <div class="garden-screen hidden" id="garden-completion">
       <header class="district-header">
         <div class="district-header-left">
-          <button class="back-btn mono">← Back to the city</button>
+          <button class="back-btn mono">← Back to city</button>
         </div>
         <div class="district-header-center">
           <span class="district-header-title">The Garden: Growth</span>
@@ -115,10 +114,15 @@
   <script src="../js/achievements.js"></script>
   <script src="../js/district.js"></script>
   <script src="../js/garden.js"></script>
-<script src="../js/cursor-loader.js"></script>
-<script src="../js/exhibition.js"></script>
+  <script src="../js/audio.js"></script>
+  <script src="../js/cursor-loader.js"></script>
+  <script src="../js/exhibition.js"></script>
 
   <script>
+    initAchievementsPanel();
+    initAudioForPage();
+    attachGlobalSfx();
+
     document.querySelectorAll('.district-guide-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const ov = document.getElementById('district-guide-overlay');

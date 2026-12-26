@@ -84,12 +84,12 @@
 }
 
 
-/* speech bubble — tail points left toward the bird */
+/* speech bubble */
 
 .guide-bubble {
   background: var(--color-bg, #fffdf5);
   border: 1.5px solid var(--blue, #0c2177);
-  padding: 1.2rem 1.5rem;
+  padding: var(--space-4) var(--space-6);
   max-width: 340px;
   min-width: 280px;
   min-height: 120px;
@@ -127,15 +127,15 @@
 }
 
 
-/* bubble text — paragraph line height stays generous */
+/* bubble text */
 
 .guide-bubble-text {
   font-family: var(--font-whois);
-  font-size: 0.95rem;
+  font-size: var(--text-base);
   color: var(--blue, #0c2177);
-  line-height: 1.7;
-  letter-spacing: 0.01em;
-  margin: 0 0 1rem;
+  line-height: var(--leading-body);
+  letter-spacing: var(--track-ui);
+  margin: 0 0 var(--space-4);
 }
 
 
@@ -145,15 +145,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .guide-bubble-progress {
   font-family: var(--font-whois);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   color: var(--blue, #0c2177);
   opacity: 0.45;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--track-ui);
 }
 
 .guide-bubble-btn {
@@ -161,10 +161,11 @@
   border: 1px solid var(--blue, #0c2177);
   color: var(--blue, #0c2177);
   font-family: var(--font-whois);
-  font-size: 0.8rem;
-  padding: 0.38rem 0.9rem;
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-3);
+  white-space: nowrap;
   cursor: pointer;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--track-ui);
   transition: background-color 0.15s, color 0.15s;
   pointer-events: all;
 }
@@ -192,11 +193,11 @@
   background: none;
   border: none;
   font-family: var(--font-whois);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   color: var(--color-bg, #fffdf5);
   opacity: 0.6;
   cursor: pointer;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--track-ui);
   transition: opacity 0.2s;
   display: none;
 }
@@ -205,33 +206,32 @@
 .guide-skip:hover   { opacity: 1; }
 
 
-/* summary lines — numbered list, tight line height */
+/* summary lines */
 
 .guide-summary-line {
   display: flex;
   align-items: baseline;
-  gap: 0.55rem;
+  gap: var(--space-2);
   font-family: var(--font-whois);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   color: var(--blue, #0c2177);
-  line-height: 1.35;
-  letter-spacing: 0.01em;
-  margin-top: 1rem;
-  margin-bottom: 0.55rem;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--track-ui);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-2);
   counter-increment: summary-counter;
 }
 
 .guide-summary-line::before {
   content: counter(summary-counter) '.';
   font-family: var(--font-whois);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   opacity: 0.45;
   flex-shrink: 0;
   min-width: 1.2rem;
   text-align: right;
 }
 
-/* reset counter on the container that holds the lines */
 .guide-bubble-text,
 #guide-mascot-text,
 #cust-guide-mascot-text {
@@ -248,9 +248,9 @@
 
 .guide-msg-para {
   display: block;
-  line-height: 1.3;
+  line-height: var(--leading-snug);
 }
 
 .guide-msg-para + .guide-msg-para {
-  margin-top: 0.65rem;
+  margin-top: var(--space-3);
 }

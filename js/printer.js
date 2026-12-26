@@ -1,7 +1,4 @@
 // printer.js
-// webusb + escpos integration for the rongta rp326
-// reads city data from localstorage, builds a receipt, sends raw bytes via webusb
-
 
 // escpos byte helpers
 
@@ -35,99 +32,10 @@ const cmd = {
   emptyLine:   () => [LF],
 };
 
-
-// 5-pointed star ascii art — fits within 42 chars
-
-const ASCII_ART = [
-  "             *             ",
-  "            ***            ",
-  "           *****           ",
-  "  ******** ***** ********  ",
-  "   *********************** ",
-  "    *********************  ",
-  "      *****************    ",
-  "     *****************     ",
-  "   *******     ********    ",
-  "  *****              ***   ",
-];
-
-const ASCII_ART_SAFE = ASCII_ART;
-
-
-// data helpers
-
-const DISTRICTS = ['garden', 'cornerstore', 'shrine', 'tower', 'plaza'];
-
-const DISTRICT_META = {
-  garden:      { label: 'The garden',      emotion: 'Growth'    },
-  cornerstore: { label: 'The cornerstore', emotion: 'Routine'   },
-  shrine:      { label: 'The shrine',      emotion: 'Reverence' },
-  tower:       { label: 'The tower',       emotion: 'Solitude'  },
-  plaza:       { label: 'The plaza',       emotion: 'Community' },
-};
-
-const STOPWORDS = new Set([
-  'i','me','my','we','our','you','your','it','its','the','a','an',
-  'and','or','but','in','on','at','to','for','of','with','this',
-  'that','was','is','are','were','be','been','have','had','has',
-  'do','did','would','could','there','they','them','what','when',
-  'where','how','so','if','as','by','from','not','no','just',
-  'about','up','out','like','than','more','can','will','one','all',
-  'also','into','who','which','their','his','her','he','she',
-  'place','feel','felt','think','thought','remember','know','still',
-  'even','very','much','many','some','any','time','way'
-]);
-
-function extractKeywords(sessions, topN = 5) {
-  const freq = {};
-  sessions.filter(s => !s.isTrainThought).forEach(session => {
-    Object.entries(session.answers).forEach(([qi, answer]) => {
-      if (parseInt(qi) === 0 || parseInt(qi) === 5 || !answer) return;
-      answer.toLowerCase()
-        .replace(/[^a-z\s]/g, '')
-        .split(/\s+/)
-        .filter(w => w.length > 3 && !STOPWORDS.has(w))
-        .forEach(w => { freq[w] = (freq[w] || 0) + 1; });
-    });
-  });
-  return Object.entries(freq)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, topN)
-    .map(([word]) => word);
-}
-
-function collectCityData(userName) {
-  const cityName = localStorage.getItem('cityName') || 'Unnamed city';
-  const districts = [];
-
-  DISTRICTS.forEach(key => {
-    const sessions = JSON.parse(localStorage.getItem(`${key}-sessions`) || '[]');
-    if (sessions.length === 0) return;
-
-    const meta         = DISTRICT_META[key];
-    const districtName = localStorage.getItem(`${key}-name`) || meta.label;
-
-    const validSessions = sessions
-      .filter(s => !s.isTrainThought && s.answers[0])
-      .sort((a, b) => b.timestamp - a.timestamp);
-
-    if (validSessions.length === 0) return;
-
-    const latest      = validSessions[0];
-    const realPlace   = latest.answers[0];
-    const dateLogged  = latest.date || new Date(latest.timestamp).toLocaleDateString('en-US');
-    const keywords    = extractKeywords(sessions);
-
-    districts.push({ key, meta, districtName, realPlace, dateLogged, keywords });
-  });
-
-  return { cityName, userName: userName || '', districts };
-}
-
-
-// receipt content builder
-
 const PAPER_WIDTH = 42;
+
+
+// shared text helpers
 
 function pad(str, n, right = false) {
   const s = String(str).slice(0, n);
@@ -156,46 +64,112 @@ function toSentenceCase(str) {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
 
-// buildReceiptBytes is overridden by print.html to match the preview
-// this default is a fallback only
-function buildReceiptBytes(data) {
-  const { cityName, userName, districts } = data;
-  const now = new Date().toLocaleDateString('en-US', {
-    month: '2-digit', day: '2-digit', year: 'numeric'
+
+// data helpers
+
+const DISTRICTS = ['garden', 'cornerstore', 'shrine', 'tower', 'plaza'];
+
+const DISTRICT_META = {
+  garden:      { label: 'The Garden',      emotion: 'Growth'    },
+  cornerstore: { label: 'The Cornerstore', emotion: 'Routine'   },
+  shrine:      { label: 'The Shrine',      emotion: 'Reverence' },
+  tower:       { label: 'The Tower',       emotion: 'Solitude'  },
+  plaza:       { label: 'The Plaza',       emotion: 'Community' },
+};
+
+const STOPWORDS = new Set([
+  'i','me','my','we','our','you','your','it','its','the','a','an',
+  'and','or','but','in','on','at','to','for','of','with','this',
+  'that','was','is','are','were','be','been','have','had','has',
+  'do','did','would','could','there','they','them','what','when',
+  'where','how','so','if','as','by','from','not','no','just',
+  'about','up','out','like','than','more','can','will','one','all',
+  'also','into','who','which','their','his','her','he','she',
+  'place','feel','felt','think','thought','remember','know','still',
+  'even','very','much','many','some','any','time','way'
+]);
+
+function extractKeywords(sessions, topN = 8) {
+  const freq = {};
+  sessions.filter(s => !s.isTrainThought).forEach(session => {
+    Object.entries(session.answers).forEach(([qi, answer]) => {
+      if (parseInt(qi) === 0 || parseInt(qi) === 5 || !answer) return;
+      answer.toLowerCase()
+        .replace(/[^a-z\s]/g, '')
+        .split(/\s+/)
+        .filter(w => w.length > 3 && !STOPWORDS.has(w))
+        .forEach(w => { freq[w] = (freq[w] || 0) + 1; });
+    });
+  });
+  return Object.entries(freq)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, topN)
+    .map(([word]) => word);
+}
+
+function collectCityData(userName) {
+  const cityName  = localStorage.getItem('cityName') || 'Unnamed city';
+  const districts = [];
+
+  DISTRICTS.forEach(key => {
+    const sessions = JSON.parse(localStorage.getItem(`${key}-sessions`) || '[]');
+    if (sessions.length === 0) return;
+
+    const meta          = DISTRICT_META[key];
+    const districtName  = localStorage.getItem(`${key}-name`) || meta.label;
+    const validSessions = sessions
+      .filter(s => !s.isTrainThought && s.answers && s.answers[0])
+      .sort((a, b) => b.timestamp - a.timestamp);
+
+    if (validSessions.length === 0) return;
+
+    const latest     = validSessions[0];
+    const realPlace  = latest.answers[0];
+    const dateLogged = latest.date || new Date(latest.timestamp).toLocaleDateString('en-US');
+    const keywords   = extractKeywords(sessions);
+
+    districts.push({ key, meta, districtName, realPlace, dateLogged, keywords });
   });
 
+  return { cityName, userName: userName || '', districts };
+}
+
+
+// city receipt bytes
+
+function buildCityReceiptBytes(userName) {
+  const data  = collectCityData(userName);
+  const now   = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
   const parts = [];
 
   parts.push(cmd.init());
   parts.push(cmd.feedLines(1));
-
   parts.push(cmd.alignCenter());
-  ASCII_ART_SAFE.forEach(line => parts.push(cmd.textLine(line)));
-  parts.push(cmd.emptyLine());
 
   parts.push(cmd.bold(true));
   parts.push(cmd.doubleWidth(true));
-  parts.push(cmd.textLine(cityName.slice(0, 20).toUpperCase()));
+  wrap(data.cityName.toUpperCase(), 20).forEach(l => parts.push(cmd.textLine(l)));
   parts.push(cmd.doubleWidth(false));
   parts.push(cmd.bold(false));
 
-  if (userName) parts.push(cmd.textLine(toSentenceCase(userName)));
-  parts.push(cmd.textLine('Emotional hometown'));
+  if (data.userName) parts.push(cmd.textLine(toSentenceCase(data.userName)));
+  parts.push(cmd.textLine('Your emotional hometown'));
   parts.push(cmd.textLine(now));
   parts.push(cmd.emptyLine());
   parts.push(cmd.alignLeft());
   parts.push(cmd.textLine('-'.repeat(PAPER_WIDTH)));
 
-  districts.forEach(d => {
+  data.districts.forEach(d => {
     parts.push(cmd.emptyLine());
     const emotionTag = d.meta.emotion;
     const nameSlice  = d.districtName.slice(0, PAPER_WIDTH - emotionTag.length - 1);
     parts.push(cmd.bold(true));
     parts.push(cmd.textLine(pad(nameSlice, PAPER_WIDTH - emotionTag.length) + emotionTag));
     parts.push(cmd.bold(false));
-    const placeLines = wrap(d.realPlace, PAPER_WIDTH - 2);
-    placeLines.forEach((line, i) => parts.push(cmd.textLine((i === 0 ? '. ' : '  ') + line)));
-    parts.push(cmd.textLine('  Last logged: ' + d.dateLogged));
+    wrap('. ' + d.realPlace, PAPER_WIDTH).forEach((line, i) => {
+      parts.push(cmd.textLine(i === 0 ? line : '  ' + line.trim()));
+    });
+    parts.push(cmd.textLine('  ' + d.dateLogged));
     if (d.keywords.length > 0) {
       wrap(d.keywords.join(' / '), PAPER_WIDTH - 2).forEach((line, i) => {
         parts.push(cmd.textLine((i === 0 ? '~ ' : '  ') + line));
@@ -206,7 +180,7 @@ function buildReceiptBytes(data) {
   parts.push(cmd.emptyLine());
   parts.push(cmd.alignCenter());
   parts.push(cmd.textLine('-'.repeat(PAPER_WIDTH)));
-  parts.push(cmd.textLine('A city built from memory'));
+  parts.push(cmd.textLine('Your city is always being built.'));
   parts.push(cmd.feedLines(4));
   parts.push(cmd.cut());
 
@@ -214,19 +188,11 @@ function buildReceiptBytes(data) {
 }
 
 
-// receipt preview renderer
+// buildReceiptBytes
 
-function renderPreview(data) {
-  const el = document.getElementById('receipt-preview');
-  if (!el) return;
-  // preview is handled by print.html's initReceipt — nothing to do here
-}
-
-function escHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+function buildReceiptBytes() {
+  const userName = document.getElementById('user-name-input')?.value?.trim() || '';
+  return buildCityReceiptBytes(userName);
 }
 
 
@@ -251,21 +217,16 @@ function findBulkOutEndpoint(device) {
 
 async function connectPrinter() {
   setStatus('Requesting USB device...', '');
-
   try {
     usbDevice = await navigator.usb.requestDevice({ filters: [] });
     await usbDevice.open();
-
-    if (usbDevice.configuration === null) {
-      await usbDevice.selectConfiguration(1);
-    }
+    if (usbDevice.configuration === null) await usbDevice.selectConfiguration(1);
 
     const found = findBulkOutEndpoint(usbDevice);
     if (!found) throw new Error('No bulk-out endpoint found on this device.');
 
     usbInterface = found.iface;
     usbEndpoint  = found.endpoint;
-
     await usbDevice.claimInterface(usbInterface);
 
     setStatus('Printer connected', 'ok');
@@ -281,8 +242,7 @@ async function sendToDevice(bytes) {
   if (!usbDevice || !usbEndpoint) throw new Error('Printer not connected.');
   const CHUNK = 64;
   for (let offset = 0; offset < bytes.length; offset += CHUNK) {
-    const chunk = bytes.slice(offset, offset + CHUNK);
-    await usbDevice.transferOut(usbEndpoint, chunk);
+    await usbDevice.transferOut(usbEndpoint, bytes.slice(offset, offset + CHUNK));
   }
 }
 
@@ -290,15 +250,11 @@ async function sendToDevice(bytes) {
 // print action
 
 async function printReceipt() {
-  const btn      = document.getElementById('print-btn');
-  const userName = document.getElementById('user-name-input')?.value?.trim() || '';
-  btn.disabled   = true;
+  const btn = document.getElementById('print-btn');
+  btn.disabled = true;
   setStatus('Printing...', '');
-
   try {
-    const data  = collectCityData(userName);
-    const bytes = buildReceiptBytes(data);
-    await sendToDevice(bytes);
+    await sendToDevice(buildReceiptBytes());
     setStatus('Printed successfully', 'ok');
   } catch (err) {
     setStatus('Print failed: ' + err.message, 'error');
@@ -317,19 +273,13 @@ function setStatus(msg, type) {
   el.className   = 'print-status' + (type ? ' ' + type : '');
 }
 
-function initNameInput() {
-  const input = document.getElementById('user-name-input');
-  if (!input) return;
-  // preview is rendered by initReceipt in print.html, nothing extra needed
-}
-
 
 // init
 
 document.addEventListener('DOMContentLoaded', () => {
   if (!navigator.usb) {
     setStatus('WebUSB not supported in this browser (use Chrome or Edge)', 'error');
-    document.getElementById('connect-btn').disabled = true;
+    document.getElementById('connect-btn')?.setAttribute('disabled', true);
     return;
   }
 
@@ -337,8 +287,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const titleEl  = document.getElementById('page-city-title');
   if (titleEl) titleEl.textContent = cityName;
 
-  initNameInput();
-
-  document.getElementById('connect-btn').addEventListener('click', connectPrinter);
-  document.getElementById('print-btn').addEventListener('click', printReceipt);
+  document.getElementById('connect-btn')?.addEventListener('click', connectPrinter);
+  document.getElementById('print-btn')?.addEventListener('click', printReceipt);
 });

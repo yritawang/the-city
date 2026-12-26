@@ -229,42 +229,34 @@ function encodeCity() {
 
 // visitor log
 
-const EXAMPLE_CITY_CODE = 'NADIA-X7';
+const EXAMPLE_CITY_CODE = 'Ritawas.here';
 
 const EXAMPLE_CITY = {
-  cityName: 'The City That Follows Me',
+  cityName: 'Town.rita',
   code: EXAMPLE_CITY_CODE,
-  districtSkins: { garden: 1, shrine: 2 },
+  districtSkins: {},
   districtStates: { shrine: 'unlocked', garden: 'unlocked', cornerstore: 'unlocked', tower: 'unlocked', plaza: 'unlocked' },
   districtNames: {
-    shrine:      'The Apartment on Rue Oberkampf',
-    garden:      'The Community Garden in Cincinnati',
-    cornerstore: "Mrs. Kim's Shop, Building 7",
-    tower:       'The Fire Escape, 4th Floor',
-    plaza:       'Dolores Park, Summer 2019',
+    shrine:      'By the Pearl River',
+    garden:      'Denver Botanical Gardens',
+    cornerstore: 'Zetcher 2',
+    tower:       'Geese Park',
+    plaza:       'Sam Fox Studio',
   },
-  answers: {
-    shrine: {
-      0: 'A third-floor apartment in Paris, near a canal. I lived there for nine months when I was twenty-four.',
-      1: 'It held a version of me I was still becoming.',
-      4: "The most private version of myself. The one who didn't need to perform anything.",
-    },
-    plaza: {
-      0: "Dolores Park in San Francisco, a Saturday in July. I'd just moved there. I knew no one.",
-      1: 'A stranger offered me a slice of watermelon. We talked for four hours.',
-      2: 'Summer, heat, the feeling that the city might let me in after all.',
-      3: "Grass stains. Someone's speaker playing something I didn't know but wanted to.",
-      4: "The belief that it's possible to be found. That cities have seams and you can slip through them.",
-    },
-  },
+  answers: {},
 };
 
+// city names the example city has used in the past — used to purge stale
+// entries from browsers that saved an example city before this code existed
+const LEGACY_EXAMPLE_CODES = ['NADIA-X7', 'Ritawas.here', 'RITAWAS.HERE'];
+
 function seedExampleCity() {
-  const log = JSON.parse(localStorage.getItem('visitor-log') || '[]');
-  if (!log.find(c => c.code === EXAMPLE_CITY_CODE)) {
-    log.push({ code: EXAMPLE_CITY.code, cityName: EXAMPLE_CITY.cityName, addedAt: Date.now(), data: EXAMPLE_CITY });
-    localStorage.setItem('visitor-log', JSON.stringify(log));
-  }
+  let log = JSON.parse(localStorage.getItem('visitor-log') || '[]');
+  // drop any previously seeded example entry (flagged, or a known legacy code)
+  // so renaming/restyling the example city doesn't leave duplicates behind
+  log = log.filter(entry => !entry.isExample && !LEGACY_EXAMPLE_CODES.includes(entry.code));
+  log.push({ code: EXAMPLE_CITY.code, cityName: EXAMPLE_CITY.cityName, addedAt: Date.now(), data: EXAMPLE_CITY, isExample: true });
+  localStorage.setItem('visitor-log', JSON.stringify(log));
 }
 
 function renderVisitorLog() {
@@ -282,7 +274,7 @@ function renderVisitorLog() {
     row.innerHTML = `
       <div class="visitor-city-info">
         <div class="visitor-city-name">${entry.cityName}</div>
-        <div class="visitor-city-meta mono">${entry.code} · ${new Date(entry.addedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+        <div class="visitor-city-meta mono">${entry.code}</div>
       </div>
       <button class="visitor-visit-btn mono" data-index="${i}">Visit →</button>
     `;
@@ -302,7 +294,7 @@ function addVisitorCity() {
   if (!code) return;
 
   let cityData = null;
-  if (code === EXAMPLE_CITY_CODE) {
+  if (code === EXAMPLE_CITY_CODE.toUpperCase()) {
     cityData = EXAMPLE_CITY;
   } else {
     const stored = localStorage.getItem(`cityData-${code}`);
@@ -388,7 +380,7 @@ function initVisitConstellationBtn(cityData) {
   btn.style.display = 'flex';
   btn.classList.remove('locked', 'active');
   const label = btn.querySelector('.constellation-btn-label');
-  if (label) label.textContent = 'See Memories';
+  if (label) label.textContent = 'See memories';
 
   const fresh = btn.cloneNode(true);
   btn.parentNode.replaceChild(fresh, btn);
@@ -398,13 +390,13 @@ function initVisitConstellationBtn(cityData) {
       closeConstellation();
       visitConstellationActive = false;
       const lbl = fresh.querySelector('.constellation-btn-label');
-      if (lbl) lbl.textContent = 'See Memories';
+      if (lbl) lbl.textContent = 'See memories';
       fresh.classList.remove('active');
     } else {
       openVisitConstellation(cityData);
       visitConstellationActive = true;
       const lbl = fresh.querySelector('.constellation-btn-label');
-      if (lbl) lbl.textContent = 'See Map';
+      if (lbl) lbl.textContent = 'See map';
       fresh.classList.add('active');
     }
   });
@@ -777,8 +769,15 @@ function initConstellationBtn() {
     const hasSessions = JSON.parse(localStorage.getItem(`${d}-sessions`) || '[]').length > 0;
     return states[d] === 'unlocked' || hasSessions;
   });
-  const btn = document.getElementById('constellation-btn');
+  let btn = document.getElementById('constellation-btn');
   if (!btn) return;
+
+  // clone to strip any listeners left over from a previous bind
+  // (e.g. the visit-mode click handler attached by initVisitConstellationBtn)
+  const fresh = btn.cloneNode(true);
+  btn.parentNode.replaceChild(fresh, btn);
+  btn = fresh;
+
   if (anyComplete) {
     btn.classList.remove('locked');
     btn.addEventListener('click', toggleConstellation);
@@ -802,7 +801,7 @@ function openConstellation() {
   mapContainer.classList.add('constellation-active');
   btn.classList.add('active');
   const lbl = btn.querySelector('.constellation-btn-label');
-  if (lbl) lbl.textContent = 'See Map';
+  if (lbl) lbl.textContent = 'See map';
 
   // show the picker instead of jumping straight to the sketch
   setTimeout(() => openMemoriesPicker(), 100);
@@ -819,7 +818,7 @@ function closeConstellation() {
   mapContainer.classList.remove('constellation-active');
   btn.classList.remove('active');
   const lbl = btn.querySelector('.constellation-btn-label');
-  if (lbl) lbl.textContent = 'See Memories';
+  if (lbl) lbl.textContent = 'See memories';
 
   const panel = document.getElementById('constellation-info-panel');
   if (panel) panel.classList.remove('visible');
@@ -982,7 +981,7 @@ function renderMemoriesView(viewId) {
         if (viewId === 'topography') renderTopoView(vc);
         if (viewId === 'report')     renderReportView(vc);
         if (viewId !== 'topography' && viewId !== 'report' && vc) {
-          vc.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--font-whois);font-size:0.78rem;color:var(--blue);opacity:0.35;letter-spacing:0.06em;">' + viewId + ' view — coming soon</div>';
+          vc.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--font-whois);font-size:var(--text-sm);color:var(--blue);opacity:0.35;letter-spacing:var(--track-ui);">' + viewId + ' view — coming soon</div>';
         }
       });
     });
@@ -1034,7 +1033,7 @@ function renderTopoView(container) {
   }).filter(function(d) { return d.logs.length > 0; });
 
   if (topoDistricts.length === 0) {
-    container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--font-whois);font-size:0.78rem;color:var(--blue);opacity:0.35;letter-spacing:0.06em;">complete a district to see its topography</div>';
+    container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--font-whois);font-size:var(--text-sm);color:var(--blue);opacity:0.35;letter-spacing:var(--track-ui);">complete a district to see its topography</div>';
     return;
   }
 
@@ -1075,14 +1074,6 @@ function renderTopoView(container) {
     var rings  = [];   // { dist, color, log, li, cx, cy, baseR, amp, seed, pts, depth }
     var hovRing = null;
     var mouseX = 0, mouseY = 0;
-
-    // "view entry" button overlay
-    var viewBtn = document.createElement('button');
-    viewBtn.textContent = 'View entry';
-    viewBtn.style.cssText = 'position:absolute;pointer-events:all;display:none;z-index:30;'
-      + 'background:var(--blue);color:var(--color-bg);border:none;font-family:var(--font-whois);'
-      + 'font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;padding:0.5rem 1rem;cursor:pointer;';
-    container.appendChild(viewBtn);
 
     function hexRgb(h) {
       return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
@@ -1208,34 +1199,41 @@ function renderTopoView(container) {
         hovRing = found;
         if (found !== null) {
           var r = rings[found];
-          htip.innerHTML = '<div style="font-size:12px;color:' + r.color + ';letter-spacing:0.04em;margin-bottom:4px;">' + r.log.name + '</div>'
-            + '<div style="font-size:9px;color:var(--blue);opacity:0.45;">' + (r.log.date || '') + ' · ' + r.dist + '</div>';
+          htip.innerHTML = '<div style="font-size:15px;color:' + r.color + ';letter-spacing:var(--track-ui);margin-bottom:5px;">' + r.log.name + '</div>'
+            + '<div style="font-size:var(--text-xs);color:var(--blue);opacity:0.45;">' + (r.log.date || '') + ' · ' + r.dist + '</div>'
+            + '<div style="font-size:var(--text-xs);color:var(--blue);opacity:0.65;margin-top:5px;">Click to visit entry</div>';
           var lx = sk.mouseX < W * 0.6;
           htip.style.left   = lx ? (sk.mouseX + 14) + 'px' : '';
           htip.style.right  = lx ? '' : (W - sk.mouseX + 14) + 'px';
           htip.style.top    = (sk.mouseY - 10) + 'px';
           htip.style.opacity = '1';
-          // position view entry button below tooltip
-          viewBtn.style.display = 'block';
-          viewBtn.style.left = lx ? (sk.mouseX + 14) + 'px' : '';
-          viewBtn.style.right = lx ? '' : (W - sk.mouseX + 14) + 'px';
-          viewBtn.style.top  = (sk.mouseY + 36) + 'px';
-          viewBtn.onclick = function() {
-            localStorage.setItem('currentDistrict', r.dist);
-            window.location.href = 'districts/' + r.dist + '-customize.html';
-          };
         } else {
           htip.style.opacity = '0';
-          viewBtn.style.display = 'none';
         }
       } else if (found !== null) {
         var lx2 = sk.mouseX < W * 0.6;
         htip.style.left  = lx2 ? (sk.mouseX + 14) + 'px' : '';
         htip.style.right = lx2 ? '' : (W - sk.mouseX + 14) + 'px';
         htip.style.top   = (sk.mouseY - 10) + 'px';
-        viewBtn.style.left  = lx2 ? (sk.mouseX + 14) + 'px' : '';
-        viewBtn.style.right = lx2 ? '' : (W - sk.mouseX + 14) + 'px';
-        viewBtn.style.top   = (sk.mouseY + 36) + 'px';
+      }
+
+      container.style.cursor = found !== null ? 'pointer' : 'default';
+    };
+
+    sk.mousePressed = function() {
+      if (hovRing === null) return;
+      var r = rings[hovRing];
+      localStorage.setItem('currentDistrict', r.dist);
+      // tells the district page which entry to open
+      localStorage.setItem('open-entry', String(r.log.timestamp));
+      var url = 'districts/' + r.dist + '-customize.html';
+      var label = r.dist.charAt(0).toUpperCase() + r.dist.slice(1);
+      if (typeof window.navigateWithLoader === 'function') {
+        window.navigateWithLoader(url);
+        var labelEl = document.getElementById('page-loader-label');
+        if (labelEl) labelEl.textContent = 'Entering ' + label;
+      } else {
+        window.location.href = url;
       }
     };
 
@@ -1333,12 +1331,12 @@ function renderTopoView(container) {
         sk.noStroke();
         sk.fill(rgb[0], rgb[1], rgb[2], 180);
         sk.textFont('monospace');
-        sk.textSize(13);
+        sk.textSize(17);
         sk.textAlign(sk.CENTER, sk.CENTER);
         var label = d.key.charAt(0).toUpperCase() + d.key.slice(1);
         sk.text(label, cx, cy);
         sk.fill(rgb[0], rgb[1], rgb[2], 80);
-        sk.textSize(10);
+        sk.textSize(13);
         sk.text(d.logs.length + ' session' + (d.logs.length !== 1 ? 's' : ''), cx, cy + 18);
       });
 
@@ -1451,7 +1449,7 @@ function renderTopoGrowthView(container) {
         if(fR!==null){
           var r=topoRings[fR];
           htip.innerHTML='<div style="font-size:12px;color:'+r.color+';margin-bottom:4px;">'+r.log.name+'</div>'
-            +'<div style="font-size:9px;color:var(--blue);opacity:0.45;">'+(r.log.date||'')+' · '+r.dist+'</div>';
+            +'<div style="font-size:var(--text-xs);color:var(--blue);opacity:0.45;">'+(r.log.date||'')+' · '+r.dist+'</div>';
           htip.style.left=(mx+14)+'px';htip.style.top=(my-10)+'px';htip.style.opacity='1';
           // cross-highlight: activate the same district's sessions on the right
           hovSess=-1; // sentinel: means "highlight by district"
@@ -1467,9 +1465,9 @@ function renderTopoGrowthView(container) {
         hovSess=fS;
         if(fS!==null){
           var s=SESSIONS[fS];
-          htip.innerHTML='<div style="font-size:10px;color:var(--blue);margin-bottom:3px;">'
+          htip.innerHTML='<div style="font-size:var(--text-xs);color:var(--blue);margin-bottom:3px;">'
             +s.dist.charAt(0).toUpperCase()+s.dist.slice(1)+' · day '+s.day+'</div>'
-            +'<div style="font-family:Georgia,serif;font-size:11px;color:#101010;line-height:1.5;">'+s.note+'</div>';
+            +'<div style="font-family:var(--font-meta);font-size:var(--text-xs);color:#101010;line-height:var(--leading-body);">'+s.note+'</div>';
           htip.style.left=(mx+14)+'px';htip.style.top=Math.max(5,my-40)+'px';htip.style.opacity='1';
           // cross-highlight: activate the same district's topo rings
           hovDist=s.dist; hovRing=-1; // sentinel
@@ -1614,43 +1612,33 @@ function renderTopoGrowthView(container) {
 }
 
 
-// shared legend helper for p5 views
-function drawLegend(sk, W, items) {
-  var pad = 12, lineH = 16, titleH = 20;
-  var boxW = 310, boxH = pad + titleH + items.length * lineH + pad;
-  var bx = W - boxW - 18, by = 14;
-  sk.noStroke();
-  sk.fill(247, 242, 241, 255);
-  sk.rect(bx, by, boxW, boxH);
-  sk.stroke(12, 33, 119, 255); sk.strokeWeight(1); sk.noFill();
-  sk.rect(bx, by, boxW, boxH);
-  sk.noStroke();
-  sk.fill(12, 33, 119, 255);
-  sk.textFont('monospace'); sk.textSize(10); sk.textAlign(sk.LEFT, sk.TOP);
-  sk.text('How to read this view', bx + pad, by + pad);
-  items.forEach(function(item, i) {
-    sk.fill(12, 33, 119, 255);
-    sk.textSize(10);
-    sk.text('· ' + item.text, bx + pad, by + pad + titleH + i * lineH);
+// shared legend for the memory views
+// built once as html so it uses the site's type and spacing
+function showLegend(canvas, lines) {
+  var container = canvas && canvas.parentElement;
+  if (!container || container.querySelector('.view-legend')) return;
+  var box   = document.createElement('div');
+  box.className = 'view-legend';
+  var title = document.createElement('p');
+  title.className   = 'view-legend-title';
+  title.textContent = 'How to read this view';
+  var list = document.createElement('ul');
+  lines.forEach(function(line) {
+    var li = document.createElement('li');
+    li.textContent = line;
+    list.appendChild(li);
   });
+  box.appendChild(title);
+  box.appendChild(list);
+  container.appendChild(box);
 }
 
-// shared legend helper for vanilla canvas (2d context) views
+function drawLegend(sk, W, items) {
+  showLegend(sk.canvas, items.map(function(item) { return item.text; }));
+}
+
 function drawLegendCanvas(ctx, W, lines) {
-  var pad = 12, lineH = 16, titleH = 20;
-  var boxW = 310, boxH = pad + titleH + lines.length * lineH + pad;
-  var bx = W - boxW - 18, by = 14;
-  ctx.fillStyle = '#F7F2F1';
-  ctx.fillRect(bx, by, boxW, boxH);
-  ctx.strokeStyle = 'rgba(12,33,119,1)'; ctx.lineWidth = 1; ctx.setLineDash([]);
-  ctx.strokeRect(bx, by, boxW, boxH);
-  ctx.fillStyle = 'rgba(12,33,119,1)';
-  ctx.font = '10px monospace'; ctx.textAlign = 'left';
-  ctx.fillText('How to read this view', bx + pad, by + pad + 8);
-  lines.forEach(function(line, i) {
-    ctx.fillStyle = 'rgba(12,33,119,1)';
-    ctx.fillText('· ' + line, bx + pad, by + pad + titleH + i * lineH + 8);
-  });
+  showLegend(ctx.canvas, lines);
 }
 
 
@@ -1666,7 +1654,7 @@ function initNewConstellationSketch() {
 
   var allKeywords = extractAllKeywords(20, 'all', null);
   if (allKeywords.length === 0) {
-    container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--font-whois);font-size:0.78rem;color:var(--blue);opacity:0.35;letter-spacing:0.06em;">complete a district to see your constellation</div>';
+    container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--font-whois);font-size:var(--text-sm);color:var(--blue);opacity:0.35;letter-spacing:var(--track-ui);">write a bit more in a district to see your constellation</div>';
     return;
   }
 
@@ -1756,7 +1744,7 @@ function initNewConstellationSketch() {
   cv.style.cssText='display:block;position:absolute;top:0;left:0;z-index:1;';
   tip.style.cssText='position:absolute;z-index:10;pointer-events:none;opacity:0;transition:opacity 0.15s;'
     +'background:var(--color-bg);border:1.5px solid var(--blue);padding:9px 13px;max-width:230px;'
-    +'font-family:var(--font-whois);font-size:11px;color:var(--blue);';
+    +'font-family:var(--font-whois);font-size:var(--text-xs);color:var(--blue);';
   container.appendChild(cv); container.appendChild(tip);
 
   var ctx=cv.getContext('2d'), W=0,H=0,DPR=1,raf=null,drag=null,setupDone=false,frame=0;
@@ -1785,7 +1773,7 @@ function initNewConstellationSketch() {
       var el=document.createElement('div');
       el.className='cl';
       el.style.cssText='position:absolute;pointer-events:all;font-family:var(--font-whois);'
-        +'font-size:13px;line-height:1.2;white-space:nowrap;padding:4px 8px;'
+        +'font-size:13px;line-height:var(--leading-tight);white-space:nowrap;padding:4px 8px;'
         +'background:var(--color-bg);cursor:grab;user-select:none;z-index:2;'
         +'border:1.5px solid '+w.color+';';
       el.style.color=w.color;
@@ -1800,9 +1788,9 @@ function initNewConstellationSketch() {
       el.addEventListener('mouseenter',function(){
         if(drag)return;
         var c2=w.contexts[w.contexts.length-1];
-        tip.innerHTML='<strong style="font-size:11px;letter-spacing:0.06em;display:block;margin-bottom:4px;">'+w.word+'</strong>'
-          +'<span style="font-family:Georgia,serif;font-size:11px;color:#101010;line-height:1.5;display:block;">'+(c2?c2.snippet:'—')+'</span>'
-          +'<span style="font-size:9px;opacity:0.45;display:block;margin-top:5px;">'+w.freq+'× · '+w.dist+'</span>';
+        tip.innerHTML='<strong style="font-size:var(--text-xs);letter-spacing:var(--track-ui);display:block;margin-bottom:4px;">'+w.word+'</strong>'
+          +'<span style="font-family:var(--font-meta);font-size:var(--text-xs);color:#101010;line-height:var(--leading-body);display:block;">'+(c2?c2.snippet:'—')+'</span>'
+          +'<span style="font-size:var(--text-xs);opacity:0.45;display:block;margin-top:5px;">'+w.freq+'× · '+w.dist+'</span>';
         var lx=w._x<W*0.6;
         tip.style.left=lx?(w._x+22)+'px':''; tip.style.right=lx?'':(W-w._x+12)+'px';
         tip.style.top=Math.max(5,w._y-24)+'px'; tip.style.opacity='1';
@@ -1970,8 +1958,8 @@ function initNewConstellationSketch() {
     if(found){
       var dA=found.distA.charAt(0).toUpperCase()+found.distA.slice(1);
       var dB=found.distB.charAt(0).toUpperCase()+found.distB.slice(1);
-      tip.innerHTML='<strong style="font-size:11px;letter-spacing:0.06em;display:block;margin-bottom:3px;">'+found.word+'</strong>'
-        +'<span style="font-size:9px;display:block;">'
+      tip.innerHTML='<strong style="font-size:var(--text-xs);letter-spacing:var(--track-ui);display:block;margin-bottom:3px;">'+found.word+'</strong>'
+        +'<span style="font-size:var(--text-xs);display:block;">'
         +'<span style="color:'+found.colA+'">'+dA+'</span>'
         +' · '
         +'<span style="color:'+found.colB+'">'+dB+'</span>'
@@ -2060,7 +2048,7 @@ function renderGrowthView(container) {
   });
 
   if(SESSIONS.length===0){
-    container.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--font-whois);font-size:0.78rem;color:var(--blue);opacity:0.35;letter-spacing:0.06em;">complete a district to see growth</div>';
+    container.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--font-whois);font-size:var(--text-sm);color:var(--blue);opacity:0.35;letter-spacing:var(--track-ui);">complete a district to see growth</div>';
     return;
   }
 
@@ -2120,10 +2108,10 @@ function renderGrowthView(container) {
           var s=SESSIONS[found];
           var partner=SAME_DAY.find(function(p){return p[0]===found||p[1]===found;});
           var pTxt=partner?' · same day as '+SESSIONS[partner[0]===found?partner[1]:partner[0]].dist:'';
-          tip.innerHTML='<div style="font-size:10px;color:var(--blue);letter-spacing:0.06em;margin-bottom:3px;">'
+          tip.innerHTML='<div style="font-size:var(--text-xs);color:var(--blue);letter-spacing:var(--track-ui);margin-bottom:3px;">'
             +s.dist.charAt(0).toUpperCase()+s.dist.slice(1)+' · day '+s.day+'</div>'
-            +'<div style="font-family:Georgia,serif;font-size:11px;color:#101010;line-height:1.5;">'+s.note+'</div>'
-            +(pTxt?'<div style="font-size:9px;color:var(--blue);margin-top:4px;">'+pTxt+'</div>':'');
+            +'<div style="font-family:var(--font-meta);font-size:var(--text-xs);color:#101010;line-height:var(--leading-body);">'+s.note+'</div>'
+            +(pTxt?'<div style="font-size:var(--text-xs);color:var(--blue);margin-top:4px;">'+pTxt+'</div>':'');
           var lx=s._nx<W*0.65;
           tip.style.left=lx?(s._nx+14)+'px':''; tip.style.right=lx?'':(W-s._nx+14)+'px';
           tip.style.top=Math.max(5,s._ny-40)+'px'; tip.style.opacity='1';
@@ -2308,30 +2296,32 @@ function renderReportView(container) {
 
   function statRow(label, val) {
     return '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;">'
-      + '<span style="font-family:var(--font-whois);font-size:0.95rem;color:var(--blue);">' + label + '</span>'
-      + '<span style="font-family:var(--font-whois);font-size:0.95rem;color:var(--blue);letter-spacing:0.04em;">' + val + '</span>'
+      + '<span style="font-family:var(--font-whois);font-size:var(--text-base);color:var(--blue);">' + label + '</span>'
+      + '<span style="font-family:var(--font-whois);font-size:var(--text-base);color:var(--blue);letter-spacing:var(--track-ui);">' + val + '</span>'
       + '</div>';
   }
 
   function sectionHeader(text) {
-    return '<div style="font-family:var(--font-whois);font-size:0.75rem;color:var(--blue);letter-spacing:0.1em;text-transform:uppercase;border-bottom:1px solid rgba(12,33,119,0.15);padding-bottom:8px;margin-bottom:20px;">' + text + '</div>';
+    return '<div style="font-family:var(--font-whois);font-size:var(--text-xs);color:var(--blue);letter-spacing:var(--track-caps);text-transform:uppercase;border-bottom:1px solid rgba(12,33,119,0.15);padding-bottom:8px;margin-bottom:20px;">' + text + '</div>';
   }
 
   // print button — prominent, at the top
-  var printBtn = '<a href="print.html" style="font-family:var(--font-whois);font-size:0.8rem;color:var(--color-bg);letter-spacing:0.1em;text-transform:uppercase;background:var(--blue);border:none;padding:0.75rem 1.5rem;cursor:pointer;display:inline-block;text-decoration:none;font-weight:normal;">Print Report</a>';
+  var printBtn = '<a href="print.html" style="font-family:var(--font-whois);font-size:var(--text-sm);color:var(--color-bg);letter-spacing:var(--track-caps);text-transform:uppercase;background:var(--blue);border:none;padding:var(--space-3) var(--space-6);cursor:pointer;display:inline-block;text-decoration:none;font-weight:normal;">Print Report</a>';
 
   container.innerHTML = [
 
+    '<div style="position:absolute;inset:0;margin:0 var(--space-16);background-color:var(--color-bg);overflow-y:auto;">',
+
     // header with print button on the right
-    '<div style="padding:1.25rem 2.5rem;border-bottom:1px solid rgba(12,33,119,0.15);display:flex;justify-content:space-between;align-items:center;">',
-      '<span style="font-family:var(--font-whois);font-size:0.85rem;color:var(--blue);letter-spacing:0.1em;text-transform:uppercase;">City report · ' + (localStorage.getItem('cityName') || 'Your city') + '</span>',
+    '<div style="padding:var(--space-6) 6rem var(--space-6) var(--space-10);border-bottom:1px solid rgba(12,33,119,0.15);display:flex;justify-content:space-between;align-items:center;">',
+      '<span style="font-family:var(--font-whois);font-size:var(--text-sm);color:var(--blue);letter-spacing:var(--track-caps);text-transform:uppercase;">City report · ' + (localStorage.getItem('cityName') || 'Your city') + '</span>',
       printBtn,
     '</div>',
 
     '<div style="display:grid;grid-template-columns:1fr 1fr;">',
 
       // left col
-      '<div style="border-right:1px solid rgba(12,33,119,0.15);padding:2rem 2.5rem;display:flex;flex-direction:column;gap:0;">',
+      '<div style="border-right:1px solid rgba(12,33,119,0.15);padding:var(--space-8) var(--space-10);display:flex;flex-direction:column;gap:0;">',
         sectionHeader('Overview'),
         statRow('Total sessions', totalSessions),
         statRow('Districts visited', districtStats.length + ' / 5'),
@@ -2341,7 +2331,7 @@ function renderReportView(container) {
       '</div>',
 
       // right col
-      '<div style="padding:2rem 2.5rem;display:flex;flex-direction:column;gap:2rem;">',
+      '<div style="padding:var(--space-8) 6rem var(--space-8) var(--space-10);display:flex;flex-direction:column;gap:var(--space-8);">',
 
         '<div>',
           sectionHeader('Sessions by district'),
@@ -2349,11 +2339,11 @@ function renderReportView(container) {
             var pct   = Math.round((d.sessions / maxSessions) * 100);
             var label = d.key.charAt(0).toUpperCase() + d.key.slice(1);
             return '<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">'
-              + '<span style="font-family:var(--font-whois);font-size:0.95rem;color:var(--blue);width:110px;flex-shrink:0;">' + label + '</span>'
+              + '<span style="font-family:var(--font-whois);font-size:var(--text-base);color:var(--blue);width:110px;flex-shrink:0;">' + label + '</span>'
               + '<div style="flex:1;height:3px;background:rgba(12,33,119,0.1);position:relative;">'
               +   '<div style="height:100%;width:' + pct + '%;background:' + d.color + ';position:absolute;left:0;top:0;"></div>'
               + '</div>'
-              + '<span style="font-family:var(--font-whois);font-size:0.95rem;color:var(--blue);width:24px;text-align:right;flex-shrink:0;">' + d.sessions + '</span>'
+              + '<span style="font-family:var(--font-whois);font-size:var(--text-base);color:var(--blue);width:24px;text-align:right;flex-shrink:0;">' + d.sessions + '</span>'
               + '</div>';
           }).join(''),
         '</div>',
@@ -2364,12 +2354,14 @@ function renderReportView(container) {
             topWords.map(function(k, i) {
               var col = DISTRICT_COLORS[k.districts[0]] || '#0c2177';
               var fs  = Math.round(32 - i * 1.4);
-              return '<span style="font-family:var(--font-meta);font-size:' + fs + 'px;color:' + col + ';line-height:1.3;">' + k.word + '</span>';
+              return '<span style="font-family:var(--font-meta);font-size:' + fs + 'px;color:' + col + ';line-height:var(--leading-snug);">' + k.word + '</span>';
             }).join(''),
           '</div>',
         '</div>',
 
       '</div>',
+
+    '</div>',
 
     '</div>',
 
@@ -2390,7 +2382,7 @@ function showConstellationInfoPanel(node) {
           <div class="constellation-info-snippet">${c.snippet}</div>
         </div>
       `).join('')
-    : '<div style="opacity:0.4;font-size:0.8rem;">No context available.</div>';
+    : '<div style="opacity:0.4;font-size:var(--text-sm);">No context available.</div>';
 
   panel.innerHTML = `
     <div class="constellation-info-word">
@@ -2740,6 +2732,8 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
   `;
   document.body.appendChild(settingsUI);
+  // sound is on unless the visitor turned it off
+  document.getElementById('audio-mute-track').classList.toggle('on', localStorage.getItem('audioMuted') !== 'true');
 
   document.getElementById('customize-toggle-btn').addEventListener('click', openCustomizePanel);
   document.getElementById('customize-panel-header').addEventListener('click', closeCustomizePanel);

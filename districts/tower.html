@@ -22,19 +22,16 @@
   </div>
 </div>
 
-  <!-- entering overlay -->
   <div class="entering-overlay" id="entering-overlay">
     <h1 class="entering-text">Entering The Tower</h1>
   </div>
 
-  <!-- district content -->
   <div class="district-content hidden" id="district-content">
 
-    <!-- intro -->
     <div class="tower-screen" id="tower-intro">
       <header class="district-header">
         <div class="district-header-left">
-          <button class="back-btn mono" id="back-btn">← Back to the city</button>
+          <button class="back-btn mono" id="back-btn">← Back to city</button>
         </div>
         <div class="district-header-center">
           <span class="district-header-title">The Tower: Solitude</span>
@@ -50,11 +47,10 @@
       </div>
     </div>
 
-    <!-- questions -->
     <div class="tower-screen hidden" id="tower-questions">
       <header class="district-header">
         <div class="district-header-left">
-          <button class="back-btn mono" id="questions-back-btn">← Back to the city</button>
+          <button class="back-btn mono" id="questions-back-btn">← Back to city</button>
         </div>
         <div class="district-header-center">
           <span class="district-header-title">The Tower: Solitude</span>
@@ -83,11 +79,10 @@
       </div>
     </div>
 
-    <!-- completion -->
     <div class="tower-screen hidden" id="tower-completion">
       <header class="district-header">
         <div class="district-header-left">
-          <button class="back-btn mono">← Back to the city</button>
+          <button class="back-btn mono">← Back to city</button>
         </div>
         <div class="district-header-center">
           <span class="district-header-title">The Tower: Solitude</span>
@@ -107,9 +102,8 @@
       </div>
     </div>
 
-  </div><!-- end .district-content -->
+  </div>
 
-  <!-- district guide overlay -->
   <div class="district-guide-overlay hidden" id="district-guide-overlay">
     <div class="district-guide-box tower-guide">
       <h2 class="district-guide-title">The Tower: Solitude</h2>
@@ -121,10 +115,15 @@
   <script src="../js/achievements.js"></script>
   <script src="../js/district.js"></script>
   <script src="../js/tower.js"></script>
-<script src="../js/cursor-loader.js"></script>
-<script src="../js/exhibition.js"></script>
+  <script src="../js/audio.js"></script>
+  <script src="../js/cursor-loader.js"></script>
+  <script src="../js/exhibition.js"></script>
 
   <script>
+    initAchievementsPanel();
+    initAudioForPage();
+    attachGlobalSfx();
+
     document.querySelectorAll('.district-guide-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const ov = document.getElementById('district-guide-overlay');

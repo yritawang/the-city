@@ -145,16 +145,7 @@ function initAudio() {
   _buildAudioEl();
   _placeRadioOnMap();
 
-  var resume = function() {
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().then(function() { _startMusic(); });
-    } else {
-      _startMusic();
-    }
-  };
-  document.addEventListener('click',     resume, { once: true, capture: true });
-  document.addEventListener('keydown',   resume, { once: true, capture: true });
-  document.addEventListener('mousemove', resume, { once: true, capture: true });
+  _startWhenAllowed();
 }
 
 // call this from district and customize pages (no radio on map needed)
@@ -163,6 +154,12 @@ function initAudioForPage() {
   _bootAudioContext();
   _buildAudioEl();
 
+  _startWhenAllowed();
+}
+
+// starts the music right away if the browser allows it (it does once the
+// visitor has clicked anywhere on the site), otherwise on their first move
+function _startWhenAllowed() {
   var resume = function() {
     if (audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume().then(function() { _startMusic(); });
@@ -173,6 +170,9 @@ function initAudioForPage() {
   document.addEventListener('click',     resume, { once: true, capture: true });
   document.addEventListener('keydown',   resume, { once: true, capture: true });
   document.addEventListener('mousemove', resume, { once: true, capture: true });
+  setTimeout(function() {
+    if (audioCtx && audioCtx.state === 'running') _startMusic();
+  }, 300);
 }
 
 function _bootAudioContext() {
@@ -294,10 +294,26 @@ function _startMusic() {
     try { sessionStorage.removeItem(POSITION_KEY); } catch (e) {}
   }
 
-  audioEl.play().catch(function(e) { console.warn('audio play failed', e); });
+  _playTrack();
 
   // fade master in
   _fadeMasterTo(audioMuted ? 0 : VOLUMES[PAGE_TYPE] || 0.45, 3000);
+}
+
+// browsers block sound until a click or key press, so if play is refused
+// try again on the next one
+function _playTrack() {
+  if (!audioEl) return;
+  audioEl.play().catch(function(e) {
+    if (e.name !== 'NotAllowedError') { console.warn('audio play failed', e); return; }
+    var retry = function() {
+      document.removeEventListener('click', retry, true);
+      document.removeEventListener('keydown', retry, true);
+      if (audioEl.paused) _playTrack();
+    };
+    document.addEventListener('click', retry, true);
+    document.addEventListener('keydown', retry, true);
+  });
 }
 
 function _applyPageEffects() {
@@ -360,6 +376,12 @@ function toggleAudioMute() {
   audioMuted = !audioMuted;
   localStorage.setItem('audioMuted', audioMuted);
   _syncMuteToggle();
+  // turning sound on also starts the music if it isn't playing yet
+  if (!audioMuted) {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (!audioStarted) _startMusic();
+    else if (audioEl && audioEl.paused) _playTrack();
+  }
   _fadeMasterTo(audioMuted ? 0 : VOLUMES[PAGE_TYPE] || 0.45, 600);
 }
 
@@ -404,7 +426,7 @@ function _placeRadioOnMap() {
     'display:flex',
     'flex-direction:column',
     'align-items:center',
-    'gap:0.4rem',
+    'gap:var(--space-2)',
     'transition:opacity 0.5s ease, transform 0.25s ease',
   ].join(';');
 
@@ -487,7 +509,7 @@ function _radioOverlayHTML() {
     '        <p class="radio-overlay-subtitle mono">Choose a station</p>',
     '      </div>',
     '    </div>',
-    '    <div style="display:flex;align-items:center;gap:0.75rem;">',
+    '    <div style="display:flex;align-items:center;gap:var(--space-3);">',
     '      <button class="radio-playpause-btn mono" id="radio-playpause-btn">' + (audioEl && audioEl.paused ? '▶' : '⏸') + '</button>',
     '      <button class="radio-close-btn" id="radio-close-btn">×</button>',
     '    </div>',

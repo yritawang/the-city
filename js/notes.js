@@ -1,3 +1,8 @@
+// rita-notes.js
+// RETIRED: this was a user-testing feedback tool (capstone testing phase).
+// do not add a <script src="js/rita-notes.js"> tag to any page —
+// it is intentionally left out of every page now that testing is done.
+
 const NOTES_EMAILJS_PUBLIC_KEY  = 'ZZNtVXGZ3hq-CKIBx';
 const NOTES_EMAILJS_SERVICE_ID  = 'service_y1tro6s';
 const NOTES_EMAILJS_TEMPLATE_ID = 'template_783fqt8';
@@ -29,7 +34,6 @@ function checkDailyDigest() {
   const lastSent = localStorage.getItem('rita-last-sent-date');
   const today    = new Date().toLocaleDateString('en-US');
   if (lastSent && lastSent !== today) {
-    // new day — send yesterday's notes automatically
     sendDailyDigest(lastSent, false);
   }
   localStorage.setItem('rita-last-sent-date', today);
@@ -43,7 +47,6 @@ function scheduleMidnightSend() {
   const tonight      = new Date(now);
   tonight.setHours(23, 59, 0, 0);
 
-  // if 11:59pm has already passed today, schedule for tomorrow
   if (now >= tonight) tonight.setDate(tonight.getDate() + 1);
 
   const msUntilSend = tonight - now;
@@ -52,7 +55,6 @@ function scheduleMidnightSend() {
     const today = new Date().toLocaleDateString('en-US');
     sendDailyDigest(today, false);
     localStorage.setItem('rita-last-sent-date', today);
-    // reschedule for the next night
     scheduleMidnightSend();
   }, msUntilSend);
 }
@@ -64,7 +66,6 @@ function sendDailyDigest(dateLabel, showConfirmation = true) {
   const notes       = getNotes();
   const participant = getParticipantInfo();
 
-  // filter to notes from the given date
   const dayNotes = dateLabel
     ? notes.filter(n => n.date === dateLabel)
     : notes.filter(n => n.date === new Date().toLocaleDateString('en-US'));
@@ -79,7 +80,6 @@ function sendDailyDigest(dateLabel, showConfirmation = true) {
     </div>
   `).join('');
 
-  // load emailjs sdk if not already loaded, then init and send
   const sendIt = () => {
     emailjs.init({ publicKey: NOTES_EMAILJS_PUBLIC_KEY });
     emailjs.send(NOTES_EMAILJS_SERVICE_ID, NOTES_EMAILJS_TEMPLATE_ID, {
@@ -90,7 +90,6 @@ function sendDailyDigest(dateLabel, showConfirmation = true) {
       to_email:         NOTES_RECIPIENT,
     })
     .then(() => {
-      // mark all sent notes as sent in storage
       const allNotes = getNotes();
       const sentDate = dateLabel || new Date().toLocaleDateString('en-US');
       allNotes.forEach(n => { if (n.date === sentDate) n.sent = true; });
@@ -171,7 +170,6 @@ function renderNotesList() {
     `;
   }).join('');
 
-  // attach delete listeners
   list.querySelectorAll('.rita-note-delete').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -183,7 +181,6 @@ function renderNotesList() {
     });
   });
 
-  // attach per-note send now listeners
   list.querySelectorAll('.rita-note-send-now').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -244,7 +241,6 @@ function openNotesPanel() {
   panel.classList.add('active');
   renderNotesList();
 
-  // pre-fill participant info if saved
   const info = getParticipantInfo();
   const nameEl  = document.getElementById('rita-input-name');
   const groupEl = document.getElementById('rita-input-group');
@@ -266,10 +262,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const ui = document.createElement('div');
   ui.innerHTML = `
-    <!-- notes toggle button: fixed bottom right -->
     <button class="rita-notes-btn" id="rita-notes-btn">Notes for Rita</button>
 
-    <!-- notes panel overlay -->
     <div class="rita-notes-overlay" id="rita-notes-panel">
       <div class="rita-notes-content">
 
@@ -280,7 +274,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="rita-notes-body">
 
-          <!-- left: entry form -->
           <div class="rita-notes-form-col">
             <div class="rita-notes-sent-msg" id="notes-sent-msg" style="display:none;">
               Sent to Rita!
@@ -311,7 +304,6 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
           </div>
 
-          <!-- right: saved notes for today -->
           <div class="rita-notes-list-col">
             <div class="rita-notes-list-header">
               Today's notes
@@ -331,16 +323,12 @@ document.addEventListener('DOMContentLoaded', () => {
   `;
   document.body.appendChild(ui);
 
-  // toggle button
   document.getElementById('rita-notes-btn').addEventListener('click', openNotesPanel);
   document.getElementById('rita-notes-close').addEventListener('click', closeNotesPanel);
 
-  // close on overlay background click
   document.getElementById('rita-notes-panel').addEventListener('click', (e) => {
     if (e.target.id === 'rita-notes-panel') closeNotesPanel();
   });
-
-  // helper: validate, build, and save a note from the form — returns the note or null
 
   function buildAndSaveNote() {
     const nameEl     = document.getElementById('rita-input-name');
@@ -379,12 +367,10 @@ document.addEventListener('DOMContentLoaded', () => {
     return note;
   }
 
-  // save note
   document.getElementById('rita-save-btn').addEventListener('click', () => {
     buildAndSaveNote();
   });
 
-  // send today's notes manually (button now lives in the right column footer)
   document.getElementById('rita-send-btn').addEventListener('click', () => {
     const today = new Date().toLocaleDateString('en-US');
     sendDailyDigest(today, true);

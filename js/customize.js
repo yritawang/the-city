@@ -1,6 +1,5 @@
 // customize.js
 
-
 // small helper: route through the page loader if present, fall back to direct nav
 function goToPage(url) {
   if (typeof window.navigateWithLoader === 'function') {
@@ -205,21 +204,20 @@ const TIME_OPTIONS = [
 ];
 let memoryTimeRange  = 'all';
 let memoryAnchorMode = 'location';
-let photoSortOrder   = 'latest';  // 'latest' or 'earliest'
-let songSortOrder    = 'latest';  // 'latest' or 'earliest'
+let photoSortOrder   = 'latest';
+let songSortOrder    = 'latest';
 
 
 // init
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.body.classList.toggle('dark-mode', localStorage.getItem('dark-mode') === 'true');
+  document.body.classList.toggle('dark-mode', localStorage.getItem('darkMode') === 'true');
   loadData();
   renderUI();
   setupListeners();
   loadMedia();
   initMediaListeners();
 
-  // illustration zoom overlay
   const previewImg = document.getElementById('district-preview-img');
   const overlayEl  = document.createElement('div');
   overlayEl.className = 'illustration-overlay';
@@ -267,7 +265,7 @@ function confirmDeleteEntry(ts) {
 
   const overlay = document.createElement('div');
   overlay.id = 'delete-confirm-overlay';
-  overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(10,5,155,0.15);display:flex;align-items:center;justify-content:center;z-index:1000;';
+  overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(12,33,119,0.15);display:flex;align-items:center;justify-content:center;z-index:1000;';
   overlay.innerHTML = `
     <div class="delete-confirm-content">
       <p class="delete-confirm-msg mono">Are you sure you want to delete this entry?</p>
@@ -307,7 +305,6 @@ function loadData() {
   };
   sessions = JSON.parse(localStorage.getItem(`${CURRENT_DISTRICT}-sessions`) || '[]');
 
-  // backfill first session if answers exist but no sessions saved yet
   if (sessions.length === 0 && Object.keys(rawAnswers).length > 0) {
     sessions.push({ date: districtData.date, timestamp: Date.now(), answers: { ...rawAnswers } });
     localStorage.setItem(`${CURRENT_DISTRICT}-sessions`, JSON.stringify(sessions));
@@ -365,7 +362,7 @@ function renderJournalEntries() {
   if (!container) return;
 
   if (sessions.length === 0) {
-    container.innerHTML = '<p class="mono" style="opacity:0.4;padding:1rem 0;">No entries yet.</p>';
+    container.innerHTML = '<p class="mono" style="opacity:0.4;padding:var(--space-4) 0;">No entries yet.</p>';
     return;
   }
 
@@ -378,7 +375,6 @@ function renderJournalEntries() {
 
   container.innerHTML = '';
 
-  // add the delegation listener only once — re-renders would stack it otherwise
   if (!container._deleteListenerAttached) {
     container._deleteListenerAttached = true;
     container.addEventListener('click', (e) => {
@@ -406,6 +402,7 @@ function renderJournalEntries() {
     groupSessions.forEach(session => {
       const entry     = document.createElement('div');
       entry.className = 'journal-entry';
+      entry.dataset.ts = session.timestamp;
 
       const musicName = localStorage.getItem(`${CURRENT_DISTRICT}-music-name-${session.timestamp}`);
       const photoData = localStorage.getItem(`${CURRENT_DISTRICT}-photo-${session.timestamp}`);
@@ -459,6 +456,19 @@ function renderJournalEntries() {
     group.appendChild(body);
     container.appendChild(group);
   });
+
+  openRequestedEntry(container);
+}
+
+// opens and scrolls to the entry picked in the topography view
+function openRequestedEntry(container) {
+  const ts = localStorage.getItem('open-entry');
+  if (!ts) return;
+  localStorage.removeItem('open-entry');
+  const entry = container.querySelector(`.journal-entry[data-ts="${ts}"]`);
+  if (!entry) return;
+  entry.classList.add('open');
+  requestAnimationFrame(() => entry.scrollIntoView({ block: 'start' }));
 }
 
 
@@ -557,7 +567,6 @@ function setActiveToggle(activeId) {
     document.getElementById(id)?.classList.toggle('active', id === activeId);
   });
 
-  // swap description line to match active view
   const descEl = document.getElementById('view-descriptions');
   if (!descEl) return;
 
@@ -733,7 +742,6 @@ function initGraph() {
     });
   });
 
-  // duplicate pairs: same word, different anchors
   const duplicatePairs = [];
   for (let i = 0; i < nodes.length; i++) {
     for (let j = i + 1; j < nodes.length; j++) {
@@ -743,7 +751,6 @@ function initGraph() {
     }
   }
 
-  // root pairs: prefix-related words across different anchors
   const rootPairs = [];
   for (let i = 0; i < nodes.length; i++) {
     for (let j = i + 1; j < nodes.length; j++) {
@@ -886,7 +893,6 @@ function initGraph() {
         }
       });
 
-      // word count tooltip on hover
       if (hoveredIdx !== null) {
         const n       = nodes[hoveredIdx];
         const label   = `${n.count} ${n.count === 1 ? 'time' : 'times'}`;
@@ -897,7 +903,6 @@ function initGraph() {
         const tpx = 6, tpy = 4;
         const trw = tw + tpx * 2;
         const trh = tipFont + tpy * 2;
-        // position above the node, clamped to canvas
         let tx = n.x - trw / 2;
         let ty = n.y - (nodes[hoveredIdx].count > 0 ? 14 : 10) - trh;
         tx = Math.max(4, Math.min(W - trw - 4, tx));
@@ -982,7 +987,7 @@ function renderEmptyState(container) {
     text-align: center; pointer-events: none;
   `;
   el.innerHTML = `
-    <p style="font-family:var(--font-whois);font-size:0.8rem;color:${DIST_COLOR};opacity:0.45;line-height:1.8;max-width:280px;">
+    <p style="font-family:var(--font-whois);font-size:var(--text-sm);color:${DIST_COLOR};opacity:0.45;line-height:var(--leading-body);max-width:280px;">
       No entries in this time range.<br>Log again to see this grow.
     </p>
   `;
@@ -996,9 +1001,9 @@ function renderGraphTooltip() {
   tip.style.cssText = `
     position: absolute; bottom: 1rem; left: 50%;
     transform: translateX(-50%);
-    font-family: var(--font-whois); font-size: 0.62rem;
+    font-family: var(--font-whois); font-size: var(--text-xs);
     color: ${DIST_COLOR}; opacity: 0.35;
-    letter-spacing: 0.04em; pointer-events: none;
+    letter-spacing: var(--track-ui); pointer-events: none;
     white-space: nowrap; text-align: center;
   `;
   tip.textContent = memoryAnchorMode === 'location'
@@ -1019,7 +1024,7 @@ function showInfoPanel(node) {}
 function hideInfoPanel() {}
 
 
-// media (sidebar photo + music — legacy, still used by sidebar section)
+// media (sidebar photo + music, legacy)
 
 function loadMedia() {
   updateMusicPreview(localStorage.getItem(`${CURRENT_DISTRICT}-music-name`));
@@ -1102,7 +1107,7 @@ function openAddSongOverlay() {
   overlay.id = 'add-song-overlay';
   overlay.style.cssText = [
     'position:fixed','top:0','left:0','width:100vw','height:100vh',
-    'background:rgba(10,5,155,0.15)','display:flex','align-items:center',
+    'background:rgba(12,33,119,0.15)','display:flex','align-items:center',
     'justify-content:center','z-index:2000'
   ].join(';');
   overlay.innerHTML = `
@@ -1181,7 +1186,6 @@ function renderSongsSection(songsContainer) {
     renderAlbumView();
   });
 
-  // backfill old music-name-${ts} entries into new format
   const existing = getAlbumSongs();
   const backfilled = [];
   sessions.forEach(s => {
@@ -1278,7 +1282,6 @@ function renderAlbumView() {
 
   const photos = sortAlbumPhotos(getAlbumPhotos());
 
-  // hidden file input — created once, reused across renders
   let fileInput = document.getElementById('album-file-input');
   if (!fileInput) {
     fileInput = document.createElement('input');
@@ -1307,7 +1310,6 @@ function renderAlbumView() {
     });
   }
 
-  // photos section
   photosContainer.innerHTML = '';
 
   const header = document.createElement('div');
@@ -1380,7 +1382,6 @@ function renderAlbumView() {
     photosContainer.appendChild(grid);
   }
 
-  // songs section
   renderSongsSection(songsContainer);
 }
 
@@ -1412,7 +1413,7 @@ function openPhotoPreviewOverlay(src, remaining) {
 
   const overlay = document.createElement('div');
   overlay.id = 'photo-preview-overlay';
-  overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(10,5,155,0.15);display:flex;align-items:center;justify-content:center;z-index:1000;';
+  overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(12,33,119,0.15);display:flex;align-items:center;justify-content:center;z-index:1000;';
   overlay.innerHTML = `
     <div class="overlay-content photo-preview-content">
       <div class="photo-preview-img-wrap">
@@ -1509,7 +1510,7 @@ function openRelogOverlay() {
     <div class="relog-existing-row">
       <div style="flex:1">
         <p class="relog-existing-label mono">Return to an existing location</p>
-        <div style="display:flex;gap:0.75rem">
+        <div style="display:flex;gap:var(--space-3)">
           <select class="relog-existing-select mono" id="relog-existing-select">
             <option value="">Select a location...</option>
             ${locations.map(l => `<option value="${l}">${l}</option>`).join('')}
@@ -1543,7 +1544,7 @@ function openRelogOverlay() {
     if (locContainer) {
       locContainer.innerHTML = locations.length
         ? locations.map(loc => `<button class="relog-location-btn mono" data-loc="${loc}">${loc}</button>`).join('')
-        : '<p class="mono" style="opacity:0.5;font-size:0.82rem;">No previous locations.</p>';
+        : '<p class="mono" style="opacity:0.5;font-size:var(--text-sm);">No previous locations.</p>';
 
       locContainer.querySelectorAll('.relog-location-btn').forEach(btn => {
         btn.addEventListener('click', () => {

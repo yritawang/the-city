@@ -219,8 +219,8 @@ function openTrainOverlay() {
   const districtOptions = TRAIN_DISTRICT_KEYS
     .filter(d => states[d] === 'unlocked' ||
                  JSON.parse(localStorage.getItem(d + '-sessions') || '[]').length > 0)
-    .map(d => `<option value="${d}">${TRAIN_DISTRICT_LABELS[d]}</option>`)
-    .join('');
+    .map(d => `<button class="train-send-option mono" role="menuitem" data-district="${d}">${TRAIN_DISTRICT_LABELS[d]}</button>`)
+    .join('') || '<p class="train-send-empty mono">Unlock a district first.</p>';
 
   overlay.innerHTML = `
     <div class="overlay-content train-overlay-content">
@@ -254,17 +254,18 @@ function openTrainOverlay() {
       </div>
 
       <div class="train-send-section" id="train-send-section">
-        <div class="train-send-row">
-          <span class="train-section-label mono">Send to</span>
-          <select class="train-district-select mono" id="train-district-select">
-            <option value="">Pin it to the train board</option>
-            ${districtOptions}
-          </select>
-        </div>
         <div class="train-send-actions">
           <button class="train-cancel-btn mono" id="train-cancel-btn">Cancel</button>
-          <button class="train-keep-btn mono" id="train-keep-btn">Keep at station</button>
-          <button class="train-send-btn mono" id="train-send-btn">Send →</button>
+          <button class="train-keep-btn mono" id="train-keep-btn">Pin at station board</button>
+          <div class="train-send-wrap" id="train-send-wrap">
+            <div class="train-send-menu" id="train-send-menu" role="menu">
+              ${districtOptions}
+            </div>
+            <button class="train-send-btn mono" id="train-send-btn" aria-haspopup="true" aria-expanded="false">
+              Send
+              <svg class="train-send-chevron" width="12" height="8" viewBox="0 0 12 8" fill="none"><polyline points="1,1 6,7 11,1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -281,7 +282,7 @@ function openTrainOverlay() {
       btn.classList.add('selected');
       selectedPrompt = btn.dataset.prompt;
       const label = document.getElementById('train-selected-prompt');
-      if (label) label.textContent = selectedPrompt || "Free write — say what's on your mind.";
+      if (label) label.textContent = selectedPrompt || "Free write. Say what's on your mind.";
       document.getElementById('train-write-section')?.classList.add('visible');
       document.getElementById('train-send-section')?.classList.add('visible');
       document.getElementById('train-textarea')?.focus();
@@ -297,14 +298,36 @@ function openTrainOverlay() {
     saveTrainThought(null);
   });
 
-  document.getElementById('train-send-btn').addEventListener('click', () => {
-    const district = document.getElementById('train-district-select')?.value || null;
-    if (!district) {
-      const sel = document.getElementById('train-district-select');
-      if (sel) sel.style.borderColor = '#c0392b';
-      return;
-    }
-    saveTrainThought(district);
+  const sendWrap = document.getElementById('train-send-wrap');
+  const sendBtn  = document.getElementById('train-send-btn');
+
+  function setSendMenu(open) {
+    sendWrap.classList.toggle('open', open);
+    sendBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  sendBtn.addEventListener('click', () => {
+    setSendMenu(!sendWrap.classList.contains('open'));
+  });
+
+  // picking a district sends the thought there
+  overlay.querySelectorAll('.train-send-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setSendMenu(false);
+      saveTrainThought(btn.dataset.district);
+    });
+  });
+
+  // clicking elsewhere or pressing escape closes the district list
+  overlay.addEventListener('click', (e) => {
+    if (!sendWrap.contains(e.target)) setSendMenu(false);
+  });
+  overlay.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setSendMenu(false);
+  });
+
+  document.getElementById('train-textarea').addEventListener('input', (e) => {
+    e.target.style.borderColor = '';
   });
 
   document.getElementById('train-board-link').addEventListener('click', () => {
@@ -319,16 +342,18 @@ function closeTrainOverlay() {
 }
 
 
-// save a train thought — district null means keep at station
+// save a train thought, district null means pin at station board
+
+function hasTrainText() {
+  const ta = document.getElementById('train-textarea');
+  if (ta?.value.trim()) return true;
+  if (ta) { ta.style.borderColor = '#c0392b'; ta.focus(); }
+  return false;
+}
 
 function saveTrainThought(district) {
-  const text = document.getElementById('train-textarea')?.value?.trim();
-
-  if (!text) {
-    const ta = document.getElementById('train-textarea');
-    if (ta) { ta.style.borderColor = '#c0392b'; ta.focus(); }
-    return;
-  }
+  if (!hasTrainText()) return;
+  const text = document.getElementById('train-textarea').value.trim();
 
   const now       = new Date();
   const dateStr   = now.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
@@ -344,7 +369,7 @@ function saveTrainThought(district) {
     localStorage.setItem(`${district}-sessions`, JSON.stringify(sessions));
   }
 
-  // always save to train-log; district null = kept at station
+  // always save to train-log; district null = pinned at station board
   const log = JSON.parse(localStorage.getItem('train-log') || '[]');
   log.push({
     district,
@@ -372,7 +397,7 @@ function saveTrainThought(district) {
   const hasStation = log.some(e => !e.district);
   if (hasStation && !document.getElementById('train-board')) renderTrainBoard();
 
-  showToast(district ? `Sent to ${TRAIN_DISTRICT_LABELS[district]}` : 'Kept at the station');
+  showToast(district ? `Sent to ${TRAIN_DISTRICT_LABELS[district]}` : 'Pinned at the station board');
 }
 
 function showToast(text) {

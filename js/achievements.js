@@ -1,39 +1,36 @@
-// achievements.js — universal, include on every page
-// to add an achievement: add to ACHIEVEMENT_DEFINITIONS, call unlockAchievement('key')
+// achievements.js
 
 const ACHIEVEMENT_DEFINITIONS = {
-  'named-city':            { label: 'Named your city',                  quip: "It has a name now. It's real.",                           icon: '🏙️', cat: 'City'        },
-  'completed-all':         { label: 'Completed all five districts',      quip: 'Your city is whole. Every district, every memory.',        icon: '✦',  cat: 'City'        },
-  'shared-city':           { label: 'Shared your city',                  quip: 'You let someone else in.',                                icon: '✉️', cat: 'City'        },
+  'named-city':            { label: 'Named your city',                  quip: "It has a name now. It's real." ,                          cat: 'City'        },
+  'completed-all':         { label: 'Completed all five districts',      quip: 'Your city is whole. Every district, every memory.',        cat: 'City'        },
+  'shared-city':           { label: 'Shared your city',                  quip: 'You let someone else in.',                                cat: 'City'        },
 
-  // train
-  'sent-first-train':      { label: 'Sent a Train Thought',               quip: 'A thought that almost slipped away. You caught it.',       icon: '🚂', cat: 'Train'       },
-  'sent-5-trains':         { label: 'Sent 5 Train Thoughts',              quip: 'The train keeps coming back for you.',                     icon: '🛤️', cat: 'Train'       },
-  'sent-10-trains':        { label: 'Sent 10 Train Thoughts',             quip: 'Some people are full of passing thoughts. You write yours down.', icon: '🌁', cat: 'Train'       },
-  'train-to-all':          { label: 'Sent a thought to every district',   quip: 'Every part of your city has heard from you.',              icon: '🗺️', cat: 'Train'       },
-  'began-garden':          { label: 'Entered the Garden',                quip: 'Something is beginning to grow.',                         icon: '🌱', cat: 'Exploration'  },
-  'completed-garden':      { label: 'Completed the Garden',              quip: 'The Garden is yours now.',                                icon: '🌿', cat: 'Completion'   },
-  'returned-garden':       { label: 'Returned to the Garden',            quip: 'Growth does that.',                                       icon: '🌾', cat: 'Exploration'  },
-  'named-garden':          { label: 'Named the Garden',                  quip: 'A place worth keeping deserves a name.',                  icon: '🪴', cat: 'Naming'       },
-  'began-shrine':          { label: 'Entered the Shrine',                quip: 'You remembered something sacred.',                        icon: '🕯️', cat: 'Exploration'  },
-  'completed-shrine':      { label: 'Completed the Shrine',              quip: 'You held it long enough to put it into words.',           icon: '🏮', cat: 'Completion'   },
-  'returned-shrine':       { label: 'Returned to the Shrine',            quip: 'Some places ask to be revisited.',                        icon: '✨', cat: 'Exploration'  },
-  'named-shrine':          { label: 'Named the Shrine',                  quip: 'Reverence has an address now.',                           icon: '📍', cat: 'Naming'       },
-  'began-cornerstore':     { label: 'Entered the Cornerstore',           quip: 'You know this kind of place.',                            icon: '🏪', cat: 'Exploration'  },
-  'completed-cornerstore': { label: 'Completed the Cornerstore',         quip: 'Routine, preserved.',                                     icon: '🧃', cat: 'Completion'   },
-  'returned-cornerstore':  { label: 'Returned to the Cornerstore',       quip: 'Habit brought you back.',                                 icon: '🔑', cat: 'Exploration'  },
-  'named-cornerstore':     { label: 'Named the Cornerstore',             quip: 'Even ordinary places deserve a name.',                   icon: '🏷️', cat: 'Naming'       },
-  'began-tower':           { label: 'Entered the Tower',                 quip: 'Alone, but you climbed anyway.',                          icon: '🗼', cat: 'Exploration'  },
-  'completed-tower':       { label: 'Completed the Tower',               quip: 'You sat with solitude and wrote it down.',                icon: '🌙', cat: 'Completion'   },
-  'returned-tower':        { label: 'Returned to the Tower',             quip: 'Solitude keeps calling you back.',                        icon: '🌫️', cat: 'Exploration'  },
-  'named-tower':           { label: 'Named the Tower',                   quip: 'Your solitude has a postcode.',                           icon: '🪟', cat: 'Naming'       },
-  'began-plaza':           { label: 'Entered the Plaza',                 quip: 'You were part of something bigger.',                      icon: '🌐', cat: 'Exploration'  },
-  'completed-plaza':       { label: 'Completed the Plaza',               quip: 'Community, remembered.',                                  icon: '🫂', cat: 'Completion'   },
-  'returned-plaza':        { label: 'Returned to the Plaza',             quip: 'You keep coming back to the people.',                     icon: '🎪', cat: 'Exploration'  },
-  'named-plaza':           { label: 'Named the Plaza',                   quip: 'The place where you belonged has a name.',                icon: '🗺️', cat: 'Naming'       },
+  'sent-first-train':      { label: 'Sent a Train Thought',               quip: 'A thought that almost slipped away. You caught it.',       cat: 'Train'       },
+  'sent-5-trains':         { label: 'Sent 5 Train Thoughts',              quip: 'The train keeps coming back for you.',                     cat: 'Train'       },
+  'sent-10-trains':        { label: 'Sent 10 Train Thoughts',             quip: 'Some people are full of passing thoughts. You write yours down.', cat: 'Train'       },
+  'train-to-all':          { label: 'Sent a thought to every district',   quip: 'Every part of your city has heard from you.',              cat: 'Train'       },
+  'began-garden':          { label: 'Entered the Garden',                quip: 'Something is beginning to grow.',                         cat: 'Exploration'  },
+  'completed-garden':      { label: 'Completed the Garden',              quip: 'The Garden is yours now.',                                cat: 'Completion'   },
+  'returned-garden':       { label: 'Returned to the Garden',            quip: 'Growth does that.',                                       cat: 'Exploration'  },
+  'named-garden':          { label: 'Named the Garden',                  quip: 'A place worth keeping deserves a name.',                  cat: 'Naming'       },
+  'began-shrine':          { label: 'Entered the Shrine',                quip: 'You remembered something sacred.',                        cat: 'Exploration'  },
+  'completed-shrine':      { label: 'Completed the Shrine',              quip: 'You held it long enough to put it into words.',           cat: 'Completion'   },
+  'returned-shrine':       { label: 'Returned to the Shrine',            quip: 'Some places ask to be revisited.',                        cat: 'Exploration'  },
+  'named-shrine':          { label: 'Named the Shrine',                  quip: 'Reverence has an address now.',                           cat: 'Naming'       },
+  'began-cornerstore':     { label: 'Entered the Cornerstore',           quip: 'You know this kind of place.',                            cat: 'Exploration'  },
+  'completed-cornerstore': { label: 'Completed the Cornerstore',         quip: 'Routine, preserved.',                                     cat: 'Completion'   },
+  'returned-cornerstore':  { label: 'Returned to the Cornerstore',       quip: 'Habit brought you back.',                                 cat: 'Exploration'  },
+  'named-cornerstore':     { label: 'Named the Cornerstore',             quip: 'Even ordinary places deserve a name.',                   cat: 'Naming'       },
+  'began-tower':           { label: 'Entered the Tower',                 quip: 'Alone, but you climbed anyway.',                          cat: 'Exploration'  },
+  'completed-tower':       { label: 'Completed the Tower',               quip: 'You sat with solitude and wrote it down.',                cat: 'Completion'   },
+  'returned-tower':        { label: 'Returned to the Tower',             quip: 'Solitude keeps calling you back.',                        cat: 'Exploration'  },
+  'named-tower':           { label: 'Named the Tower',                   quip: 'Your solitude has a postcode.',                           cat: 'Naming'       },
+  'began-plaza':           { label: 'Entered the Plaza',                 quip: 'You were part of something bigger.',                      cat: 'Exploration'  },
+  'completed-plaza':       { label: 'Completed the Plaza',               quip: 'Community, remembered.',                                  cat: 'Completion'   },
+  'returned-plaza':        { label: 'Returned to the Plaza',             quip: 'You keep coming back to the people.',                     cat: 'Exploration'  },
+  'named-plaza':           { label: 'Named the Plaza',                   quip: 'The place where you belonged has a name.',                cat: 'Naming'       },
 };
 
-// categories define display order
 const ACHIEVEMENT_CATEGORIES = [
   { label: 'Exploration', ids: ['began-garden','returned-garden','began-shrine','returned-shrine','began-cornerstore','returned-cornerstore','began-tower','returned-tower','began-plaza','returned-plaza'] },
   { label: 'Completion',  ids: ['completed-garden','completed-shrine','completed-cornerstore','completed-tower','completed-plaza'] },
@@ -43,7 +40,7 @@ const ACHIEVEMENT_CATEGORIES = [
 ];
 
 
-// ─── core storage ────────────────────────────────────────────────────────────
+// core storage
 
 function getAchievements() {
   return JSON.parse(localStorage.getItem('achievements') || '[]');
@@ -61,29 +58,28 @@ function unlockAchievement(id, silent = false) {
     id,
     label: def.label,
     quip:  def.quip,
-    icon:  def.icon,
     date:  new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' }),
   };
   const achievements = getAchievements();
   achievements.push(entry);
   localStorage.setItem('achievements', JSON.stringify(achievements));
-  if (!silent) showToast(entry);
+  const onDistrictOrCustomizePage = window.location.pathname.indexOf('/districts/') !== -1;
+  if (!silent && !onDistrictOrCustomizePage) showToast(entry);
   renderAchievementPanel();
 }
 
 
-// ─── toast ───────────────────────────────────────────────────────────────────
+// toast
 
 let toastTimeout = null;
 
 function showToast(entry) {
+  if (isPrintPage()) return;
   const toast = document.getElementById('achievement-toast');
   if (!toast) { setTimeout(() => showToast(entry), 50); return; }
 
-  const iconEl  = toast.querySelector('.achievement-toast-icon');
   const titleEl = document.getElementById('toast-title');
   const quipEl  = document.getElementById('toast-quip');
-  if (iconEl)  iconEl.textContent  = entry.icon  || '✦';
   if (titleEl) titleEl.textContent = entry.label || '';
   if (quipEl)  quipEl.textContent  = entry.quip  || '';
 
@@ -113,7 +109,7 @@ function dismissToast() {
 }
 
 
-// ─── overlay panel ───────────────────────────────────────────────────────────
+// overlay panel
 
 function renderAchievementPanel() {
   const earnedCol = document.getElementById('achievements-earned');
@@ -157,7 +153,6 @@ function renderAchievementPanel() {
               const date = dateMap[id];
               return `
                 <div class="ach-item">
-                  <span class="ach-item-icon">${def.icon}</span>
                   <div class="ach-item-text">
                     <span class="ach-item-label mono">${def.label}</span>
                     <span class="ach-item-quip mono">${def.quip}</span>
@@ -173,7 +168,6 @@ function renderAchievementPanel() {
 
     colEl.innerHTML = sections || `<p class="ach-empty mono">${emptyMsg}</p>`;
 
-    // wire collapsible headings
     colEl.querySelectorAll('.ach-category-heading').forEach(btn => {
       btn.addEventListener('click', () => {
         const cat = btn.closest('.ach-category');
@@ -225,13 +219,11 @@ function openAchievementsPanel() {
   `;
   document.body.appendChild(overlay);
 
-  // add active class on next tick so css transition fires
   requestAnimationFrame(() => overlay.classList.add('active'));
 
   renderAchievementPanel();
 
   document.getElementById('ach-close').addEventListener('click', closeAchievementsPanel);
-  // defer outside-click listener so it doesn't catch the opening click
   requestAnimationFrame(() => {
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) closeAchievementsPanel();
@@ -256,9 +248,16 @@ function initAchievementsPanel() {
 }
 
 
-// ─── init (every page) ───────────────────────────────────────────────────────
+// init, every page
+
+// the print page has no popups; anything pending waits for the map
+function isPrintPage() {
+  return window.location.pathname.indexOf('print') !== -1;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (isPrintPage()) return;
+
   const ui = document.createElement('div');
   ui.innerHTML = `
     <div class="achievement-toast" id="achievement-toast">
@@ -267,7 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
         <button class="achievement-toast-close" id="toast-close">✕</button>
       </div>
       <div class="achievement-toast-body">
-        <span class="achievement-toast-icon"></span>
         <div class="achievement-toast-text">
           <p class="achievement-toast-title" id="toast-title"></p>
           <p class="achievement-toast-quip"  id="toast-quip"></p>
