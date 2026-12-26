@@ -24,18 +24,15 @@
 
   <div class="customize-layout" id="customize-layout">
 
-    <!-- left sidebar -->
     <div class="customize-left plaza-left" id="customize-left">
       <div class="district-preview">
 
-        <!-- back to city: reversed-color button at top of sidebar -->
-        <a href="../map.html" class="sidebar-back-btn mono">← Back to City</a>
+        <a href="../map.html" class="sidebar-back-btn mono">← Back to city</a>
 
         <div class="district-image-container">
           <img src="../assets/districts/plaza-unlocked.png" alt="Plaza" class="district-preview-img" id="district-preview-img">
         </div>
 
-        <!-- skins: auto-save on click, no save button -->
         <div class="skin-options">
           <div class="skin-thumb active" data-skin="0">
             <img src="../assets/districts/plaza.png" alt="Skin 1">
@@ -53,10 +50,8 @@
       </div>
     </div>
 
-    <!-- right panel -->
     <div class="customize-right" id="customize-right">
 
-      <!-- header: title (editable) + share only -->
       <header class="customize-header">
         <div class="customize-header-title-cell" id="title-cell">
           <h1 class="customize-header-title" id="district-title"></h1>
@@ -71,21 +66,18 @@
         <button class="customize-header-cell customize-header-btn mono" id="share-btn">Share</button>
       </header>
 
-      <!-- location sub-header: all unique locations -->
       <div class="customize-subheader">
         <span class="location-line mono">Locations of the plaza:
           <span class="location-value mono" id="location-value"></span>
         </span>
       </div>
 
-      <!-- view toggle -->
       <div class="view-toggle">
         <button class="toggle-btn mono active" id="journal-toggle">Journal View</button>
         <button class="toggle-btn mono" id="graph-toggle">Memory View</button>
         <button class="toggle-btn mono" id="album-toggle">Album View</button>
       </div>
 
-      <!-- journal view -->
       <div class="journal-view" id="journal-view">
         <div class="journal-add-location" id="add-location-btn">
           <span class="journal-add-icon">+</span>
@@ -94,12 +86,10 @@
         <div class="journal-entries" id="journal-entries"></div>
       </div>
 
-      <!-- memory/constellation view -->
       <div class="graph-view hidden" id="graph-view">
         <div id="p5-canvas-container"></div>
       </div>
 
-      <!-- album view -->
       <div class="album-view hidden" id="album-view">
         <div class="album-photos" id="album-photos"></div>
         <div class="album-songs" id="album-songs"></div>
@@ -111,9 +101,15 @@
   <script src="../js/achievements.js"></script>
   <script src="../js/customize.js"></script>
   <script src="../js/guide.js"></script>
-<script src="../js/cursor-loader.js"></script>
-<script src="../js/exhibition.js"></script>
+  <script src="../js/audio.js"></script>
+  <script src="../js/cursor-loader.js"></script>
+  <script src="../js/exhibition.js"></script>
 
+  <script>
+    initAchievementsPanel();
+    initAudioForPage();
+    attachGlobalSfx();
+  </script>
 
 </body>
 </html>

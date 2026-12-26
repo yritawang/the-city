@@ -17,8 +17,7 @@ const CARD_COLORS = ['#856993ff', '#6c497eff', '#452953ff', '#381943ff', '#28093
 let currentQuestion = 0;
 let answers = {};
 
-// --- word limits ---
-// question 5 is the naming question (50 words), all others are journaling (200 words)
+// word limits: question 5 is naming (50 words), all others are journaling (200 words)
 
 const WORD_LIMIT_JOURNAL = 200;
 const WORD_LIMIT_NAME    = 50;
@@ -48,7 +47,7 @@ function updateWordCounter(value, limit) {
   if (!counter) {
     counter = document.createElement('p');
     counter.id = 'word-counter';
-    counter.style.cssText = 'font-family:var(--font-whois);font-size:0.78rem;text-align:right;margin-top:0.4rem;color:var(--color-black);transition:opacity 0.2s';
+    counter.style.cssText = 'font-family:var(--font-whois);font-size:var(--text-sm);text-align:right;margin-top:var(--space-2);color:var(--color-black);transition:opacity 0.2s';
     const input = document.getElementById('question-input');
     input?.parentNode.insertBefore(counter, input.nextSibling);
   }
@@ -59,14 +58,11 @@ function updateWordCounter(value, limit) {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-  const readyBtn         = document.getElementById('ready-btn');
-  const backBtn          = document.getElementById('back-btn');
-  const questionsBackBtn = document.getElementById('questions-back-btn');
+  const readyBtn = document.getElementById('ready-btn');
 
   const savedAnswers = localStorage.getItem('plaza-answers');
   if (savedAnswers) answers = JSON.parse(savedAnswers);
 
-  // skip intro if returning to relog an existing location
   const prefill = localStorage.getItem('plaza-relog-prefill');
   if (prefill) {
     answers[0] = prefill;
@@ -75,11 +71,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => startQuestions(), 100);
   }
 
-  setTimeout(() => { readyBtn?.classList.remove('hidden'); }, 8800);
+  setTimeout(() => { readyBtn?.classList.remove('hidden'); }, 4000);
 
-  if (backBtn)          backBtn.addEventListener('click', goBackToCity);
-  if (questionsBackBtn) questionsBackBtn.addEventListener('click', goBackToCity);
-  if (readyBtn)         readyBtn.addEventListener('click', startQuestions);
+  if (readyBtn) readyBtn.addEventListener('click', startQuestions);
 
   const questionInput = document.getElementById('question-input');
   if (questionInput) {
@@ -89,12 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
-
-
-function goBackToCity() {
-  saveProgress();
-  window.location.href = '../map.html';
-}
 
 function startQuestions() {
   const intro     = document.getElementById('plaza-intro');
@@ -135,7 +123,6 @@ function renderQuestion() {
   renderStackedCards();
   input.focus();
 
-  // update counter whenever we land on a new question
   updateWordCounter(input.value, getLimit());
 }
 
@@ -210,6 +197,4 @@ function showCompletionScreen() {
 
   const placeNameEl = document.getElementById('completion-place-name');
   if (placeNameEl) placeNameEl.textContent = answers[0] || 'this place';
-
-  // done button is handled by district.js via window.CURRENT_DISTRICT
 }

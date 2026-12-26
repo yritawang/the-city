@@ -6,7 +6,7 @@
   const isCustPage = !!document.querySelector('.skin-options');
   const assetBase  = isMapPage ? 'assets/' : '../assets/';
 
-  // ─── mascot helpers ──────────────────────────────────────────────────────────
+  // mascot helpers
 
   function birdSrc(variant) {
     if (variant === 2) return assetBase + 'bird-2.png';
@@ -62,7 +62,7 @@
     return el;
   }
 
-  // ─── spotlight ───────────────────────────────────────────────────────────────
+  // spotlight
 
   const PADDING = 12;
 
@@ -92,7 +92,7 @@
     };
   }
 
-  // ─── mascot positioning ──────────────────────────────────────────────────────
+  // mascot positioning
 
   const UNIT_W = 490;
   const UNIT_H = 200;
@@ -121,7 +121,7 @@
     mascot.style.top  = top  + 'px';
   }
 
-  // ─── shrine preview ──────────────────────────────────────────────────────────
+  // shrine preview
 
   let shrineImgOriginal = null;
 
@@ -143,7 +143,7 @@
     shrineImgOriginal = null;
   }
 
-  // ─── render message with paragraph breaks ────────────────────────────────────
+  // render message with paragraph breaks
 
   function renderMessage(el, message) {
     el.innerHTML = message.split('\n\n')
@@ -152,9 +152,7 @@
   }
 
 
-  // =========================================================================
   // part 1: map guide
-  // =========================================================================
 
   const MAP_STEPS = [
     {
@@ -307,7 +305,7 @@
     bubble.classList.add('tail-none');
     textEl.innerHTML = `
       <span class="guide-msg-para">Hey, welcome back! Here's a quick reminder of how things work:</span>
-      ${MAP_SUMMARY.map(s => `<span class="guide-summary-line">· ${s}</span>`).join('')}
+      ${MAP_SUMMARY.map(s => `<span class="guide-summary-line">${s}</span>`).join('')}
     `;
     progress.textContent = '';
     setBirdVariant(mapMascot, 1);
@@ -373,9 +371,7 @@
   }
 
 
-  // =========================================================================
   // part 2: constellation bubble
-  // =========================================================================
 
   const CONSTELLATION_MESSAGE = "This is your memory constellation. Each word floats near the district it came from, pulled from everything you've written. Click a word to read the moment behind it.";
   const CONSTELLATION_DISMISS_MS = 6000;
@@ -448,9 +444,7 @@
   }
 
 
-  // =========================================================================
   // part 3: customize page guide
-  // =========================================================================
 
   const CUSTOMIZE_STEPS = [
     {

@@ -1,7 +1,7 @@
 /* achievements.css */
 
 
-/* ─── toast ──────────────────────────────────────────────────────────────────── */
+/* toast */
 
 .achievement-toast {
   position: fixed;
@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid #0c2177;
   background-color: #0c2177;
   transition: background-color 0.2s ease;
@@ -42,9 +42,9 @@
 
 .achievement-toast-eyebrow {
   font-family: var(--font-whois);
-  font-size: 0.78rem;
+  font-size: var(--text-sm);
   color: white;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   transition: color 0.2s ease;
 }
@@ -52,7 +52,7 @@
 
 .achievement-toast-close {
   font-family: var(--font-whois);
-  font-size: 0.83rem;
+  font-size: var(--text-sm);
   color: white;
   opacity: 0.7;
   cursor: pointer;
@@ -68,41 +68,35 @@
 .achievement-toast-body {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.85rem 1rem;
-}
-
-.achievement-toast-icon {
-  font-size: 1.5rem;
-  flex-shrink: 0;
-  line-height: 1.1;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
 }
 
 .achievement-toast-text {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: var(--space-1);
 }
 
 .achievement-toast-title {
   font-family: var(--font-whois);
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
   color: var(--blue, #0c2177);
-  line-height: 1.4;
+  line-height: var(--leading-snug);
   margin: 0;
 }
 
 .achievement-toast-quip {
   font-family: var(--font-whois);
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   color: var(--blue, #0c2177);
   opacity: 0.55;
-  line-height: 1.5;
+  line-height: var(--leading-body);
   margin: 0;
 }
 
 
-/* ─── toggle button ──────────────────────────────────────────────────────────── */
+/* toggle button */
 
 .achievements-toggle-btn {
   position: fixed;
@@ -117,11 +111,11 @@
 }
 
 .achievements-btn-label {
-  padding: 0.6rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   font-family: var(--font-whois);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   color: var(--blue);
-  letter-spacing: 0.05em;
+  letter-spacing: var(--track-ui);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 .achievements-toggle-btn:hover .achievements-btn-label {
@@ -130,8 +124,7 @@
 }
 
 
-/* ─── overlay ────────────────────────────────────────────────────────────────── */
-/* uses .overlay class from map.css for the backdrop */
+/* overlay */
 
 .ach-overlay-content {
   background-color: var(--color-bg);
@@ -147,16 +140,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.25rem 2rem;
+  padding: var(--space-6) var(--space-8);
   border-bottom: 1px solid var(--blue);
   flex-shrink: 0;
 }
 
 .ach-overlay-title {
   font-family: var(--font-whois);
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
   color: var(--blue);
-  letter-spacing: 0.05em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
 
@@ -164,7 +157,7 @@
   background: none;
   border: none;
   font-family: var(--font-whois);
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   color: var(--blue);
   opacity: 0.5;
   cursor: pointer;
@@ -188,10 +181,10 @@
 
 .ach-col-header {
   font-family: var(--font-whois);
-  font-size: 1rem;
+  font-size: var(--text-base);
   color: var(--blue);
-  letter-spacing: 0.04em;
-  padding: 1rem 2rem;
+  letter-spacing: var(--track-ui);
+  padding: var(--space-4) var(--space-8);
   border-bottom: 1px solid var(--blue);
   flex-shrink: 0;
   display: flex;
@@ -199,18 +192,18 @@
   align-items: baseline;
 }
 
-.ach-col-header-label { font-size: 1rem; }
+.ach-col-header-label { font-size: var(--text-base); }
 
 .ach-col-count {
-  font-size: 0.78rem;
+  font-size: var(--text-sm);
   opacity: 0.5;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--track-ui);
 }
 
 .ach-col-scroll {
   overflow-y: auto;
   flex: 1;
-  padding: 1rem 2rem 1.5rem;
+  padding: var(--space-4) var(--space-8) var(--space-6);
 }
 
 .ach-col-divider {
@@ -220,19 +213,19 @@
 }
 
 
-/* ─── collapsible categories ─────────────────────────────────────────────────── */
+/* collapsible categories */
 
-.ach-category { margin-bottom: 0.25rem; }
+.ach-category { margin-bottom: var(--space-1); }
 
 .ach-category-heading {
   width: 100%;
   background: none;
   border: none;
   border-bottom: 1px solid rgba(12, 33, 119, 0.1);
-  padding: 0.75rem 0;
+  padding: var(--space-3) 0;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
   cursor: pointer;
   color: var(--blue);
   text-align: left;
@@ -242,14 +235,14 @@
 
 .ach-category-name {
   font-family: var(--font-whois);
-  font-size: 0.92rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-base);
+  letter-spacing: var(--track-ui);
   flex: 1;
 }
 
 .ach-category-count {
   font-family: var(--font-whois);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   opacity: 0.5;
   flex-shrink: 0;
 }
@@ -271,56 +264,46 @@
 .ach-category.open .ach-category-body { display: flex; }
 
 
-/* ─── achievement items ──────────────────────────────────────────────────────── */
+/* achievement items */
 
 .ach-item {
-  padding: 0.55rem 0;
+  padding: var(--space-2) 0;
   border-bottom: 1px solid rgba(12, 33, 119, 0.08);
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
+  gap: var(--space-3);
 }
 .ach-item:last-child { border-bottom: none; }
-
-.ach-item-icon {
-  font-size: 1.05rem;
-  flex-shrink: 0;
-  line-height: 1.4;
-  width: 1.3rem;
-  text-align: center;
-}
 
 .ach-item-text {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .ach-item-label {
   font-family: var(--font-whois);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   color: var(--blue);
-  line-height: 1.4;
+  line-height: var(--leading-snug);
 }
 
 .ach-item-quip {
   font-family: var(--font-whois);
-  font-size: 0.74rem;
+  font-size: var(--text-xs);
   color: var(--blue);
   opacity: 0.5;
-  line-height: 1.5;
+  line-height: var(--leading-body);
 }
 
-/* locked column: dim everything */
 .ach-col:last-child .ach-item-label { opacity: 0.35; }
-.ach-col:last-child .ach-item-icon  { opacity: 0.2; }
 .ach-col:last-child .ach-item-quip  { opacity: 0.25; }
 
 .ach-item-date {
   font-family: var(--font-whois);
-  font-size: 0.68rem;
+  font-size: var(--text-xs);
   color: var(--blue);
   opacity: 0.45;
   white-space: nowrap;
@@ -330,14 +313,14 @@
 
 .ach-empty {
   font-family: var(--font-whois);
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   color: var(--blue);
   opacity: 0.35;
-  padding: 0.5rem 0;
+  padding: var(--space-2) 0;
 }
 
 
-/* ─── dark mode ──────────────────────────────────────────────────────────────── */
+/* dark mode */
 
 body.dark-mode .achievement-toast,
 body.dark-mode .achievements-toggle-btn { background-color: #101010; }

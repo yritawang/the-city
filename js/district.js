@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // done button on completion screen: fade to customize page
   document.addEventListener('click', (e) => {
     if (e.target.id !== 'done-btn') return;
-    const district = window.CURRENT_DISTRICT;
+    const district = window.CURRENT_DISTRICT || document.body.dataset.district;
     fadeToPage(district
       ? `${district}-customize.html`
       : '../map.html');

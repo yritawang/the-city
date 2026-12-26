@@ -1,23 +1,15 @@
-// cursor-loader.js
-// custom cursor + page transitions with a real loading bar.
-//
-// how to use:
-//   anchor clicks (<a href="...">) are intercepted automatically.
-//   for programmatic navigation in your other js files, call:
-//     window.navigateWithLoader('path/to/page.html');
-//   instead of:
-//     window.location.href = 'path/to/page.html';
-
 (function () {
 
-  // ─── page type detection ────────────────────────────────────────────────
+  // page type detection
 
   var path        = window.location.pathname;
   var isCustomize = path.indexOf('-customize') !== -1;
   var isDistrict  = path.indexOf('/districts/') !== -1 && !isCustomize;
+  var isIntro     = path.endsWith('index.html') || path.endsWith('/');
+  var isPrint     = path.indexOf('print') !== -1;
 
 
-  // ─── inject loader + fade styles once ───────────────────────────────────
+  // inject loader and fade styles once
 
   (function injectStyles() {
     if (document.getElementById('cursor-loader-styles')) return;
@@ -25,7 +17,7 @@
       '#page-loader-overlay{',
       '  position:fixed;inset:0;z-index:2147483646;background-color:#F7F2F1;',
       '  display:none;flex-direction:column;align-items:center;justify-content:center;',
-      '  gap:1.5rem;opacity:0;transition:opacity 0.25s ease;',
+      '  gap:var(--space-6);opacity:0;transition:opacity 0.25s ease;',
       '  background-image:',
       '    linear-gradient(rgba(12,33,119,0.05) 1px,transparent 1px),',
       '    linear-gradient(90deg,rgba(12,33,119,0.05) 1px,transparent 1px),',
@@ -35,7 +27,7 @@
       '}',
       '#page-loader-overlay.active{display:flex;opacity:1;}',
       '.page-loader-label{',
-      '  font-family:"Meta",serif;font-size:1.6rem;color:#0c2177;',
+      '  font-family:"Meta",serif;font-size:var(--text-lg);color:#0c2177;',
       '  letter-spacing:-0.01em;text-align:center;',
       '}',
       '.page-loader-bar{',
@@ -47,8 +39,8 @@
       '  background-color:#0c2177;transition:width 0.2s ease-out;',
       '}',
       '.page-loader-percent{',
-      '  font-family:"Whois",monospace;font-size:0.82rem;color:#0c2177;',
-      '  letter-spacing:0.08em;min-width:4ch;text-align:center;',
+      '  font-family:"Whois",monospace;font-size:var(--text-sm);color:#0c2177;',
+      '  letter-spacing:var(--track-caps);min-width:4ch;text-align:center;',
       '}',
       '#page-arrival-fade{',
       '  position:fixed;inset:0;z-index:2147483645;background-color:#FFFFFF;',
@@ -63,7 +55,7 @@
   })();
 
 
-  // ─── custom cursor ──────────────────────────────────────────────────────
+  // custom cursor
 
   function initCursor() {
     if (window.matchMedia('(hover: none)').matches) return;
@@ -131,7 +123,7 @@
   else document.addEventListener('DOMContentLoaded', initCursor);
 
 
-  // ─── destination labels ─────────────────────────────────────────────────
+  // destination labels
 
   function getDestinationLabel(url) {
     var p = url.toLowerCase();
@@ -147,7 +139,6 @@
     return 'Loading';
   }
 
-  // first-time visitor = no district has been logged yet
   function isFirstTimeVisitor() {
     try {
       var districts = ['shrine', 'garden', 'cornerstore', 'tower', 'plaza'];
@@ -174,7 +165,7 @@
   }
 
 
-  // ─── chime playback ─────────────────────────────────────────────────────
+  // chime playback
 
   function chimeSrc() {
     var inSubfolder = window.location.pathname.indexOf('/districts/') !== -1;
@@ -182,6 +173,7 @@
   }
 
   function playArrivalChime() {
+    try { if (localStorage.getItem('audioMuted') === 'true') return; } catch (e) {}
     try {
       var audio = new Audio(chimeSrc());
       audio.volume = 0.6;
@@ -191,7 +183,7 @@
   }
 
 
-  // ─── build loader ui ────────────────────────────────────────────────────
+  // build loader ui
 
   function buildLoader() {
     if (document.getElementById('page-loader-overlay')) return;
@@ -205,7 +197,7 @@
   }
 
 
-  // ─── fetch html with real download progress ─────────────────────────────
+  // fetch html with real download progress
 
   function fetchWithProgress(url, onChunk) {
     return fetch(url, { cache: 'force-cache' }).then(function (response) {
@@ -238,7 +230,7 @@
   }
 
 
-  // ─── extract asset urls ─────────────────────────────────────────────────
+  // extract asset urls
 
   function extractAssetUrls(htmlText, baseUrl) {
     var doc = new DOMParser().parseFromString(htmlText, 'text/html');
@@ -256,7 +248,7 @@
   }
 
 
-  // ─── preload a single asset ─────────────────────────────────────────────
+  // preload a single asset
 
   function preloadAsset(url) {
     return new Promise(function (resolve) {
@@ -275,14 +267,11 @@
   }
 
 
-  // ─── main navigation with loader ────────────────────────────────────────
+  // main navigation with loader
 
-  // minimum total duration (ms) for the loader bar
   var MIN_LOADER_DURATION = 3700;
-  // pause at 100% before navigating
   var SETTLE_DURATION     = 280;
 
-  // guard against multiple simultaneous loader calls
   var loaderBusy = false;
 
   function navigateWithLoader(url) {
@@ -359,7 +348,6 @@
           if (isDistrictUrl(url)) {
             try { sessionStorage.setItem('play-arrival-chime', '1'); } catch (e) {}
           }
-          // save audio position so music resumes seamlessly on the next page
           if (typeof window.saveAudioPosition === 'function') {
             try { window.saveAudioPosition(); } catch (e) {}
           }
@@ -375,7 +363,7 @@
   }
 
 
-  // ─── arrival fade + chime ───────────────────────────────────────────────
+  // arrival fade and chime
 
   function injectArrivalFade() {
     if (document.getElementById('page-arrival-fade')) return;
@@ -409,18 +397,16 @@
   else document.addEventListener('DOMContentLoaded', injectArrivalFade);
 
 
-  // ─── expose nav helpers and stubs ───────────────────────────────────────
-  // these are the ONLY functions your other code should call for navigation.
-  // do NOT use window.location.href = '...' in your other js files.
+  // expose nav helpers and stubs
 
   window.navigateWithLoader = navigateWithLoader;
   window.pageLoaderNavigate = navigateWithLoader;
-  window.pageTransitionOut  = function (url /*, delay */) { navigateWithLoader(url); };
+  window.pageTransitionOut  = function (url) { navigateWithLoader(url); };
   window.fadeToPage         = function (url) { navigateWithLoader(url); };
   window.triggerDistrictEnterColumns = function () {};
 
 
-  // ─── intercept same-site anchor clicks ──────────────────────────────────
+  // intercept same-site anchor clicks
 
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href]');
@@ -447,16 +433,17 @@
   }, true);
 
 
-  // ─── inject a minimal settings panel on pages that don't already have one ─
-  // the map page creates its own settings panel in map.js with more options.
-  // on every other page we show a small panel with just the Sound toggle
-  // so users can mute/unmute anywhere.
+  // inject a minimal settings panel on pages that don't already have one
 
   function injectSettingsPanel() {
-    // bail if the map already put one here
+    if (isIntro) return;
+    if (isPrint) return;
     if (document.getElementById('customize-toggle-btn')) return;
     if (document.getElementById('loader-settings-btn')) return;
     if (!document.body) return;
+
+    // the map builds its own panel later, and two would share the same ids
+    if (document.querySelector('.map-districts')) return;
 
     var wrap = document.createElement('div');
     wrap.innerHTML = [
@@ -497,7 +484,6 @@
       btn.style.display = 'flex';
     });
 
-    // reflect current mute state, then wire the toggle
     var track = document.getElementById('audio-mute-track');
     var muted = false;
     try { muted = localStorage.getItem('audioMuted') === 'true'; } catch (e) {}
@@ -507,7 +493,6 @@
       if (typeof window.toggleAudioMute === 'function') {
         window.toggleAudioMute();
       } else {
-        // fallback: flip the storage flag so next page pickup honors it
         try {
           var now = localStorage.getItem('audioMuted') === 'true';
           localStorage.setItem('audioMuted', String(!now));

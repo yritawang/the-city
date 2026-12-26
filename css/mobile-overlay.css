@@ -17,7 +17,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 2rem;
+    padding: var(--space-8);
     text-align: center;
     /* subtle graph paper to match the site */
   }
@@ -29,18 +29,18 @@
 
   .mobile-overlay-message {
     font-family: 'Meta', serif;
-    font-size: 1.6rem;
-    line-height: 1.4;
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
     letter-spacing: -0.01em;
-    margin-bottom: 2rem;
+    margin-bottom: var(--space-8);
     max-width: 22ch;
   }
 
   .mobile-overlay-doc {
     font-family: 'Whois', monospace;
-    font-size: 0.82rem;
-    line-height: 1.7;
-    letter-spacing: 0.03em;
+    font-size: var(--text-sm);
+    line-height: var(--leading-body);
+    letter-spacing: var(--track-ui);
     opacity: 0.75;
   }
 
